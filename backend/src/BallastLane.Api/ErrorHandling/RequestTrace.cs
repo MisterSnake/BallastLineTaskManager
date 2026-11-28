@@ -1,6 +1,6 @@
 using System.Diagnostics;
 
-namespace BallastLine.Api.ErrorHandling;
+namespace BallastLane.Api.ErrorHandling;
 
 internal static class RequestTrace
 {

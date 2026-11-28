@@ -1,6 +1,6 @@
 using Microsoft.AspNetCore.WebUtilities;
 
-namespace BallastLine.Api.ErrorHandling;
+namespace BallastLane.Api.ErrorHandling;
 
 /// <summary>The API error contract: every 4xx and 5xx response is an RFC 9457 ProblemDetails document.</summary>
 public static class ErrorHandlingExtensions

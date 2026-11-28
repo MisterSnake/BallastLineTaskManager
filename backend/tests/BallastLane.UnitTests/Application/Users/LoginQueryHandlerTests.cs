@@ -1,10 +1,10 @@
-using BallastLine.Application.Abstractions.Security;
-using BallastLine.Application.Abstractions.Users;
-using BallastLine.Application.Users.Login;
+using BallastLane.Application.Abstractions.Security;
+using BallastLane.Application.Abstractions.Users;
+using BallastLane.Application.Users.Login;
 using Bogus;
 using NSubstitute;
 
-namespace BallastLine.UnitTests.Application.Users;
+namespace BallastLane.UnitTests.Application.Users;
 
 public class LoginQueryHandlerTests
 {

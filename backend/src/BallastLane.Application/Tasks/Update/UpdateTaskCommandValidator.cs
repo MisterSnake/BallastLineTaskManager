@@ -1,6 +1,6 @@
 using FluentValidation;
 
-namespace BallastLine.Application.Tasks.Update;
+namespace BallastLane.Application.Tasks.Update;
 
 /// <summary>
 /// Checks only the shape. Whether the due date may be in the past depends on the stored one, so the handler

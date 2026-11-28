@@ -1,7 +1,7 @@
 using Microsoft.Extensions.Hosting;
 using Microsoft.Extensions.Options;
 
-namespace BallastLine.Infrastructure.Security;
+namespace BallastLane.Infrastructure.Security;
 
 internal sealed class PasswordHashingOptionsValidator(IHostEnvironment environment)
     : IValidateOptions<PasswordHashingOptions>

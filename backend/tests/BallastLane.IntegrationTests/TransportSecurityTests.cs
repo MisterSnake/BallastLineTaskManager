@@ -1,9 +1,9 @@
 using System.Net;
-using BallastLine.IntegrationTests.Infrastructure;
+using BallastLane.IntegrationTests.Infrastructure;
 using Microsoft.AspNetCore.Hosting;
 using Microsoft.AspNetCore.Mvc.Testing;
 
-namespace BallastLine.IntegrationTests;
+namespace BallastLane.IntegrationTests;
 
 /// <summary>HTTPS redirection, HSTS and forwarded headers.</summary>
 public class TransportSecurityTests(PostgresContainerFixture postgres)

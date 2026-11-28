@@ -1,7 +1,7 @@
-using BallastLine.Domain.Tasks;
+using BallastLane.Domain.Tasks;
 using MediatR;
 
-namespace BallastLine.Application.Tasks.Update;
+namespace BallastLane.Application.Tasks.Update;
 
 /// <summary>Replaces a task. <paramref name="OwnerId"/> comes from the access token, never from the request body.</summary>
 public sealed record UpdateTaskCommand(

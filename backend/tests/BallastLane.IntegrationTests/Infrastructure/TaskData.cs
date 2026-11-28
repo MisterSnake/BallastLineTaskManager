@@ -1,10 +1,10 @@
-using BallastLine.Application.Abstractions.Tasks;
-using BallastLine.Application.Abstractions.Users;
-using BallastLine.Domain.Tasks;
+using BallastLane.Application.Abstractions.Tasks;
+using BallastLane.Application.Abstractions.Users;
+using BallastLane.Domain.Tasks;
 using Bogus;
 using Microsoft.Extensions.DependencyInjection;
 
-namespace BallastLine.IntegrationTests.Infrastructure;
+namespace BallastLane.IntegrationTests.Infrastructure;
 
 /// <summary>Stores users and tasks through the real write side.</summary>
 public static class TaskData

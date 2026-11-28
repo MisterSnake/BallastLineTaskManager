@@ -1,9 +1,9 @@
 using System.Net;
 using System.Text.Json;
-using BallastLine.Domain.Tasks;
-using BallastLine.IntegrationTests.Infrastructure;
+using BallastLane.Domain.Tasks;
+using BallastLane.IntegrationTests.Infrastructure;
 
-namespace BallastLine.IntegrationTests;
+namespace BallastLane.IntegrationTests;
 
 /// <summary><c>GET /api/tasks/{id}</c> and <c>GET /api/tasks</c>.</summary>
 public sealed class ReadTaskEndpointTests(PostgresContainerFixture postgres) : TaskApiTestBase(postgres)

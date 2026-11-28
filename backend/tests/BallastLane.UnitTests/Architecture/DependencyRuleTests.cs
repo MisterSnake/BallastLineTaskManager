@@ -2,7 +2,7 @@ using System.Reflection;
 using System.Runtime.CompilerServices;
 using System.Xml.Linq;
 
-namespace BallastLine.UnitTests.Architecture;
+namespace BallastLane.UnitTests.Architecture;
 
 /// <summary>
 /// Enforces the inward-only Clean Architecture dependency rules.
@@ -11,15 +11,15 @@ namespace BallastLine.UnitTests.Architecture;
 /// </summary>
 public class DependencyRuleTests
 {
-    private const string Domain = "BallastLine.Domain";
-    private const string Application = "BallastLine.Application";
-    private const string Infrastructure = "BallastLine.Infrastructure";
-    private const string Api = "BallastLine.Api";
+    private const string Domain = "BallastLane.Domain";
+    private const string Application = "BallastLane.Application";
+    private const string Infrastructure = "BallastLane.Infrastructure";
+    private const string Api = "BallastLane.Api";
 
     [Fact]
     public void Domain_references_no_other_project()
     {
-        ReferencesOf(Domain).Where(name => name.StartsWith("BallastLine.", StringComparison.Ordinal)).ShouldBeEmpty();
+        ReferencesOf(Domain).Where(name => name.StartsWith("BallastLane.", StringComparison.Ordinal)).ShouldBeEmpty();
     }
 
     [Theory]
@@ -38,7 +38,7 @@ public class DependencyRuleTests
     public void Application_references_only_the_domain_project()
     {
         ReferencesOf(Application)
-            .Where(name => name.StartsWith("BallastLine.", StringComparison.Ordinal))
+            .Where(name => name.StartsWith("BallastLane.", StringComparison.Ordinal))
             .ShouldBeSubsetOf([Domain]);
     }
 

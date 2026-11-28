@@ -1,7 +1,7 @@
-using BallastLine.IntegrationTests.Infrastructure;
+using BallastLane.IntegrationTests.Infrastructure;
 using Npgsql;
 
-namespace BallastLine.IntegrationTests;
+namespace BallastLane.IntegrationTests;
 
 public class PostgresSmokeTests(PostgresContainerFixture postgres)
 {

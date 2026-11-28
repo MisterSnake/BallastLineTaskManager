@@ -1,6 +1,6 @@
-using BallastLine.Domain.Tasks;
+using BallastLane.Domain.Tasks;
 
-namespace BallastLine.Application.Tasks;
+namespace BallastLane.Application.Tasks;
 
 /// <summary>A task as shown to clients. It does not carry the owner.</summary>
 public sealed record TaskDto(

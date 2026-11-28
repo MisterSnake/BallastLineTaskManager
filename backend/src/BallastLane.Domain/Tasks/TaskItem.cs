@@ -1,4 +1,4 @@
-namespace BallastLine.Domain.Tasks;
+namespace BallastLane.Domain.Tasks;
 
 /// <summary>
 /// A personal task of one user. It is not called <c>Task</c>, to avoid clashing with

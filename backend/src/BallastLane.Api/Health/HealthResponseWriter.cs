@@ -1,6 +1,6 @@
 using Microsoft.Extensions.Diagnostics.HealthChecks;
 
-namespace BallastLine.Api.Health;
+namespace BallastLane.Api.Health;
 
 /// <summary>
 /// Writes <c>{ status, entries: { name: { status } } }</c>. Only statuses are written: the endpoint is

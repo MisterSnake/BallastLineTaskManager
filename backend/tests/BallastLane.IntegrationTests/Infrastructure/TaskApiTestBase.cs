@@ -1,12 +1,12 @@
 using System.Net.Http.Headers;
 using System.Net.Http.Json;
 using System.Text.Json;
-using BallastLine.Domain.Tasks;
+using BallastLane.Domain.Tasks;
 using Dapper;
 using Microsoft.Extensions.DependencyInjection;
 using Npgsql;
 
-namespace BallastLine.IntegrationTests.Infrastructure;
+namespace BallastLane.IntegrationTests.Infrastructure;
 
 /// <summary>The real API over the test database, with helpers to sign users in and to look at stored tasks.</summary>
 public abstract class TaskApiTestBase : IAsyncDisposable

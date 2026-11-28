@@ -1,4 +1,4 @@
-namespace BallastLine.Application.Abstractions.Security;
+namespace BallastLane.Application.Abstractions.Security;
 
 public interface IAccessTokenIssuer
 {

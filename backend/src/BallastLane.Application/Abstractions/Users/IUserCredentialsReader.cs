@@ -1,4 +1,4 @@
-namespace BallastLine.Application.Abstractions.Users;
+namespace BallastLane.Application.Abstractions.Users;
 
 /// <summary>The read side of account storage.</summary>
 public interface IUserCredentialsReader

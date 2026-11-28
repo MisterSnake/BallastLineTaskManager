@@ -1,7 +1,7 @@
-using BallastLine.Domain.Users;
+using BallastLane.Domain.Users;
 using Bogus;
 
-namespace BallastLine.IntegrationTests.Infrastructure;
+namespace BallastLane.IntegrationTests.Infrastructure;
 
 /// <summary>Data that no other test, or earlier run against the same database, can collide with.</summary>
 public static class TestData

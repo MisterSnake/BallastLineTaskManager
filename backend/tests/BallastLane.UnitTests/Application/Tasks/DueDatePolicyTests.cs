@@ -1,6 +1,6 @@
-using BallastLine.Application.Tasks;
+using BallastLane.Application.Tasks;
 
-namespace BallastLine.UnitTests.Application.Tasks;
+namespace BallastLane.UnitTests.Application.Tasks;
 
 public class DueDatePolicyTests
 {

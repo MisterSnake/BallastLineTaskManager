@@ -1,4 +1,4 @@
-namespace BallastLine.Infrastructure.Security;
+namespace BallastLane.Infrastructure.Security;
 
 /// <summary>
 /// Argon2id settings. The cost defaults are the OWASP minimum. Stored hashes carry their own parameters, so the

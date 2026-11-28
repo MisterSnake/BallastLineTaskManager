@@ -1,11 +1,11 @@
-using BallastLine.Infrastructure.Security;
+using BallastLane.Infrastructure.Security;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.Extensions.Options;
 using Microsoft.IdentityModel.JsonWebTokens;
 using Microsoft.IdentityModel.Tokens;
 
-namespace BallastLine.Api.Authentication;
+namespace BallastLane.Api.Authentication;
 
 public static class AuthenticationExtensions
 {

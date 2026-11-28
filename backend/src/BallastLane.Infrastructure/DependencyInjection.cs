@@ -1,12 +1,12 @@
-using BallastLine.Application.Abstractions.Data;
-using BallastLine.Application.Abstractions.Security;
-using BallastLine.Application.Abstractions.Tasks;
-using BallastLine.Application.Abstractions.Users;
-using BallastLine.Infrastructure.Health;
-using BallastLine.Infrastructure.Persistence;
-using BallastLine.Infrastructure.Persistence.Tasks;
-using BallastLine.Infrastructure.Persistence.Users;
-using BallastLine.Infrastructure.Security;
+using BallastLane.Application.Abstractions.Data;
+using BallastLane.Application.Abstractions.Security;
+using BallastLane.Application.Abstractions.Tasks;
+using BallastLane.Application.Abstractions.Users;
+using BallastLane.Infrastructure.Health;
+using BallastLane.Infrastructure.Persistence;
+using BallastLane.Infrastructure.Persistence.Tasks;
+using BallastLane.Infrastructure.Persistence.Users;
+using BallastLane.Infrastructure.Security;
 using Dapper;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Diagnostics;
@@ -16,7 +16,7 @@ using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Options;
 using Npgsql;
 
-namespace BallastLine.Infrastructure;
+namespace BallastLane.Infrastructure;
 
 public static class DependencyInjection
 {

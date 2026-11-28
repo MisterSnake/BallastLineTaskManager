@@ -1,4 +1,4 @@
-namespace BallastLine.Infrastructure.Security;
+namespace BallastLane.Infrastructure.Security;
 
 /// <summary>
 /// The secrets committed in <c>appsettings.Development.json</c>. They are public, so startup refuses them in

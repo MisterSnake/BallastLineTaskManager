@@ -1,8 +1,8 @@
-using BallastLine.Infrastructure;
+using BallastLane.Infrastructure;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 
-namespace BallastLine.IntegrationTests.Infrastructure;
+namespace BallastLane.IntegrationTests.Infrastructure;
 
 /// <summary>The real Infrastructure registrations over the test database, without the API host.</summary>
 public static class InfrastructureServices

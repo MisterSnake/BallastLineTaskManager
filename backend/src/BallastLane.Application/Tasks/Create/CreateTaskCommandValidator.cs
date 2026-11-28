@@ -1,6 +1,6 @@
 using FluentValidation;
 
-namespace BallastLine.Application.Tasks.Create;
+namespace BallastLane.Application.Tasks.Create;
 
 public sealed class CreateTaskCommandValidator : AbstractValidator<CreateTaskCommand>
 {

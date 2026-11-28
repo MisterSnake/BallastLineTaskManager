@@ -1,9 +1,9 @@
 using System.Net;
 using System.Net.Http.Json;
-using BallastLine.Domain.Tasks;
-using BallastLine.IntegrationTests.Infrastructure;
+using BallastLane.Domain.Tasks;
+using BallastLane.IntegrationTests.Infrastructure;
 
-namespace BallastLine.IntegrationTests;
+namespace BallastLane.IntegrationTests;
 
 /// <summary><c>PUT</c> and <c>DELETE /api/tasks/{id}</c>.</summary>
 public sealed class ChangeTaskEndpointTests(PostgresContainerFixture postgres) : TaskApiTestBase(postgres)

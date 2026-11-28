@@ -1,9 +1,9 @@
-using BallastLine.Application.Abstractions.Users;
-using BallastLine.Domain.Users;
-using BallastLine.IntegrationTests.Infrastructure;
+using BallastLane.Application.Abstractions.Users;
+using BallastLane.Domain.Users;
+using BallastLane.IntegrationTests.Infrastructure;
 using Microsoft.Extensions.DependencyInjection;
 
-namespace BallastLine.IntegrationTests;
+namespace BallastLane.IntegrationTests;
 
 public class UserCredentialsReaderTests(PostgresContainerFixture postgres)
 {

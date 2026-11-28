@@ -6,7 +6,7 @@
   </PropertyGroup>
 
   <ItemGroup>
-    <ProjectReference Include="../../src/BallastLine.Api/BallastLine.Api.csproj" />
+    <ProjectReference Include="../../src/BallastLane.Api/BallastLane.Api.csproj" />
   </ItemGroup>
 
   <ItemGroup>

@@ -1,8 +1,8 @@
-using BallastLine.IntegrationTests.Infrastructure;
+using BallastLane.IntegrationTests.Infrastructure;
 using Dapper;
 using Npgsql;
 
-namespace BallastLine.IntegrationTests;
+namespace BallastLane.IntegrationTests;
 
 /// <summary>The schema that the migrations create for tasks.</summary>
 public class TasksSchemaTests(PostgresContainerFixture postgres)

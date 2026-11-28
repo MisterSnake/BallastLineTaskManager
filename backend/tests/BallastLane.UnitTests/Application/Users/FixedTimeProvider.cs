@@ -1,4 +1,4 @@
-namespace BallastLine.UnitTests.Application.Users;
+namespace BallastLane.UnitTests.Application.Users;
 
 internal sealed class FixedTimeProvider(DateTimeOffset now) : TimeProvider
 {

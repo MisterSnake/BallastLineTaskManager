@@ -1,7 +1,7 @@
-using BallastLine.Domain.Users;
+using BallastLane.Domain.Users;
 using Bogus;
 
-namespace BallastLine.UnitTests.Domain;
+namespace BallastLane.UnitTests.Domain;
 
 public class UserTests
 {

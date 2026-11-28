@@ -1,10 +1,10 @@
-using BallastLine.Application.Behaviors;
+using BallastLane.Application.Behaviors;
 using FluentValidation;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.DependencyInjection.Extensions;
 
-namespace BallastLine.Application;
+namespace BallastLane.Application;
 
 public static class DependencyInjection
 {

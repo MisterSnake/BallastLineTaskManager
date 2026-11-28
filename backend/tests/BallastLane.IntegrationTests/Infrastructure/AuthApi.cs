@@ -4,7 +4,7 @@ using System.Text.Json;
 using Dapper;
 using Npgsql;
 
-namespace BallastLine.IntegrationTests.Infrastructure;
+namespace BallastLane.IntegrationTests.Infrastructure;
 
 /// <summary>Calls to the auth endpoints and the assertions that their tests share.</summary>
 public static class AuthApi

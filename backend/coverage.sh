@@ -10,14 +10,14 @@ rm -rf artifacts/test-results artifacts/coverage
 
 dotnet tool restore
 
-dotnet test --solution BallastLine.slnx \
+dotnet test --solution BallastLane.slnx \
   --results-directory artifacts/test-results \
   --results-directory-layout per-module \
   --coverlet \
   --coverlet-output-format cobertura \
-  --coverlet-include "[BallastLine.*]*" \
+  --coverlet-include "[BallastLane.*]*" \
   --coverlet-exclude "[*Tests]*" \
-  --coverlet-exclude "[BallastLine.Api]Program" \
+  --coverlet-exclude "[BallastLane.Api]Program" \
   --coverlet-exclude-by-file "**/Migrations/*.cs"
 
 dotnet reportgenerator \

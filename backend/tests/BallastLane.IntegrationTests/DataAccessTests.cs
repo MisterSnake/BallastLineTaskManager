@@ -1,11 +1,11 @@
-using BallastLine.Application.Abstractions.Data;
-using BallastLine.Infrastructure;
-using BallastLine.IntegrationTests.Infrastructure;
+using BallastLane.Application.Abstractions.Data;
+using BallastLane.Infrastructure;
+using BallastLane.IntegrationTests.Infrastructure;
 using Dapper;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 
-namespace BallastLine.IntegrationTests;
+namespace BallastLane.IntegrationTests;
 
 public class DataAccessTests(PostgresContainerFixture postgres)
 {

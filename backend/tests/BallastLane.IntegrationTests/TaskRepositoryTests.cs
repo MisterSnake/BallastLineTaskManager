@@ -1,11 +1,11 @@
-using BallastLine.Application.Tasks;
-using BallastLine.Domain.Tasks;
-using BallastLine.IntegrationTests.Infrastructure;
+using BallastLane.Application.Tasks;
+using BallastLane.Domain.Tasks;
+using BallastLane.IntegrationTests.Infrastructure;
 using Dapper;
 using Microsoft.Extensions.DependencyInjection;
 using Npgsql;
 
-namespace BallastLine.IntegrationTests;
+namespace BallastLane.IntegrationTests;
 
 public sealed class TaskRepositoryTests(PostgresContainerFixture postgres) : IAsyncDisposable
 {

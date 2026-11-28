@@ -1,12 +1,12 @@
 using System.Runtime.CompilerServices;
-using BallastLine.Infrastructure;
+using BallastLane.Infrastructure;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
 using Microsoft.Extensions.Options;
 using NSubstitute;
 
-namespace BallastLine.UnitTests.Infrastructure;
+namespace BallastLane.UnitTests.Infrastructure;
 
 /// <summary>Runs the validation that the host runs on start, over the real Infrastructure registrations.</summary>
 internal static class StartupValidation
@@ -42,5 +42,5 @@ internal static class StartupValidation
 
     public static string DevelopmentSettingsPath([CallerFilePath] string thisFile = "") =>
         Path.GetFullPath(Path.Combine(
-            Path.GetDirectoryName(thisFile)!, "..", "..", "..", "src", "BallastLine.Api", "appsettings.Development.json"));
+            Path.GetDirectoryName(thisFile)!, "..", "..", "..", "src", "BallastLane.Api", "appsettings.Development.json"));
 }

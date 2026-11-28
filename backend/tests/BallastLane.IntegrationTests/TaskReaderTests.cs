@@ -1,11 +1,11 @@
-using BallastLine.Application.Abstractions.Tasks;
-using BallastLine.Application.Common;
-using BallastLine.Application.Tasks;
-using BallastLine.Domain.Tasks;
-using BallastLine.IntegrationTests.Infrastructure;
+using BallastLane.Application.Abstractions.Tasks;
+using BallastLane.Application.Common;
+using BallastLane.Application.Tasks;
+using BallastLane.Domain.Tasks;
+using BallastLane.IntegrationTests.Infrastructure;
 using Microsoft.Extensions.DependencyInjection;
 
-namespace BallastLine.IntegrationTests;
+namespace BallastLane.IntegrationTests;
 
 /// <summary>The Dapper read side, over rows written by the EF Core write side.</summary>
 public sealed class TaskReaderTests(PostgresContainerFixture postgres) : IAsyncDisposable

@@ -1,8 +1,8 @@
-using BallastLine.Application.Abstractions.Data;
-using BallastLine.Application.Abstractions.Users;
+using BallastLane.Application.Abstractions.Data;
+using BallastLane.Application.Abstractions.Users;
 using Dapper;
 
-namespace BallastLine.Infrastructure.Persistence.Users;
+namespace BallastLane.Infrastructure.Persistence.Users;
 
 internal sealed class UserCredentialsReader(IDbConnectionFactory connectionFactory) : IUserCredentialsReader
 {

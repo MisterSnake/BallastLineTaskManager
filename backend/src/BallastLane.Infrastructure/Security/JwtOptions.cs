@@ -1,6 +1,6 @@
 using Microsoft.IdentityModel.Tokens;
 
-namespace BallastLine.Infrastructure.Security;
+namespace BallastLane.Infrastructure.Security;
 
 /// <summary>Settings shared by the code that issues access tokens and the code that validates them.</summary>
 public sealed class JwtOptions

@@ -1,6 +1,6 @@
 using System.Data.Common;
 
-namespace BallastLine.Application.Abstractions.Data;
+namespace BallastLane.Application.Abstractions.Data;
 
 /// <summary>Provides database connections to the read side (queries).</summary>
 public interface IDbConnectionFactory

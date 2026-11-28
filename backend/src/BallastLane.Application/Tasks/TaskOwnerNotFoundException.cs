@@ -1,4 +1,4 @@
-namespace BallastLine.Application.Tasks;
+namespace BallastLane.Application.Tasks;
 
 /// <summary>A task was to be created for an account that no longer exists, for example with an old token.</summary>
 public sealed class TaskOwnerNotFoundException(Exception? innerException = null)

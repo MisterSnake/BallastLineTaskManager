@@ -1,16 +1,16 @@
 using System.Collections.Concurrent;
 using System.Net;
 using System.Net.Http.Json;
-using BallastLine.Application.Abstractions.Security;
-using BallastLine.Infrastructure.Security;
-using BallastLine.IntegrationTests.Infrastructure;
+using BallastLane.Application.Abstractions.Security;
+using BallastLane.Infrastructure.Security;
+using BallastLane.IntegrationTests.Infrastructure;
 using Microsoft.AspNetCore.Hosting;
 using Microsoft.AspNetCore.Mvc.Testing;
 using Microsoft.AspNetCore.TestHost;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Options;
 
-namespace BallastLine.IntegrationTests;
+namespace BallastLane.IntegrationTests;
 
 public class RateLimitingTests(PostgresContainerFixture postgres)
 {

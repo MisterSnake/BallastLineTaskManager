@@ -1,10 +1,10 @@
-using BallastLine.Application.Abstractions.Security;
-using BallastLine.Application.Abstractions.Users;
-using BallastLine.Domain.Users;
+using BallastLane.Application.Abstractions.Security;
+using BallastLane.Application.Abstractions.Users;
+using BallastLane.Domain.Users;
 using MediatR;
 using Microsoft.Extensions.Logging;
 
-namespace BallastLine.Application.Users.Register;
+namespace BallastLane.Application.Users.Register;
 
 /// <summary>
 /// New and already registered emails follow the same path: hash, then insert. There is deliberately no lookup

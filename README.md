@@ -1,4 +1,4 @@
-# BallastLine Task Manager
+# BallastLane Task Manager
 
 Monorepo with a .NET 11 backend (Clean Architecture) and an Angular 22 frontend, backed by PostgreSQL.
 
@@ -45,8 +45,8 @@ cd BallastLineTaskManager
 docker compose up -d --wait
 cd backend
 dotnet tool restore
-dotnet restore BallastLine.slnx
-dotnet ef database update --project src/BallastLine.Infrastructure --startup-project src/BallastLine.Api
+dotnet restore BallastLane.slnx
+dotnet ef database update --project src/BallastLane.Infrastructure --startup-project src/BallastLane.Api
 ```
 
 The last command ends with `Done.`
@@ -56,7 +56,7 @@ needed once per machine, and Windows and macOS ask you to confirm (see [HTTPS](#
 
 ```sh
 dotnet dev-certs https --trust
-dotnet run --project src/BallastLine.Api
+dotnet run --project src/BallastLane.Api
 ```
 
 Wait for `Now listening on: https://localhost:7080`, and leave this terminal open.
@@ -76,7 +76,7 @@ npm start
 
 | Email                      | Password             |
 |----------------------------|----------------------|
-| `demo@ballastline.example` | `BallastLine-Demo-1` |
+| `demo@ballastlane.example` | `BallastLane-Demo-1` |
 
 The API creates this account when it starts, through the same validation and hashing as any registration. Seeding is
 idempotent: an existing account is never duplicated or overwritten. It is controlled by the `Seed:DemoUser` settings
@@ -101,7 +101,7 @@ With Docker running, start the database and the API, beginning at the repository
 ```sh
 docker compose up -d --wait
 cd backend
-dotnet run --project src/BallastLine.Api
+dotnet run --project src/BallastLane.Api
 ```
 
 In a second terminal, from the repository root:
@@ -127,7 +127,7 @@ After pulling new changes, repeat steps 2 to 4 so that new packages and migratio
 | The home view shows **Database: Unavailable** | Run `docker compose up -d --wait`, then reload the page. The API log shows the cause. |
 | `dotnet` reports that a compatible SDK was not found | Install the .NET 11 SDK; `backend/global.json` requires it. |
 | `dotnet ef` or `reportgenerator` is not found, or `dotnet test` fails mentioning VSTest | Run the command from `backend/`, which holds the SDK, test and tool settings. For missing tools, also run `dotnet tool restore`. |
-| `dotnet ef` reports a missing `project.assets.json` or a failed build | Run `dotnet restore BallastLine.slnx`, then retry. |
+| `dotnet ef` reports a missing `project.assets.json` or a failed build | Run `dotnet restore BallastLane.slnx`, then retry. |
 | On Windows, a .NET DLL cannot be loaded and the error shows `0x800711C7` (blocked by an Application Control policy) | Windows blocked a locally built, unsigned DLL, for example through Smart App Control. This is not a test or code failure, and it can affect coverage runs, which rewrite DLLs, even when `dotnet test` passes. The `Microsoft-Windows-CodeIntegrity/Operational` event log names the blocked file. On a managed computer, ask your administrator. |
 | Port 7080, 5080 or 4200 is already in use | Stop the other program, often an earlier run of this app. |
 | `npm ci` fails with `EBUSY` | Stop the running frontend (`npm start`), then retry. |
@@ -141,31 +141,63 @@ After pulling new changes, repeat steps 2 to 4 so that new packages and migratio
    PowerShell:
 
    ```powershell
-   $env:ConnectionStrings__Default = "Host=localhost;Port=5433;Database=ballastline;Username=ballastline;Password=ballastline_local"
+   $env:ConnectionStrings__Default = "Host=localhost;Port=5433;Database=ballastlane;Username=ballastlane;Password=ballastlane_local"
    ```
 
    bash or zsh:
 
    ```sh
-   export ConnectionStrings__Default="Host=localhost;Port=5433;Database=ballastline;Username=ballastline;Password=ballastline_local"
+   export ConnectionStrings__Default="Host=localhost;Port=5433;Database=ballastlane;Username=ballastlane;Password=ballastlane_local"
    ```
 
 3. Continue from step 2 of the Quick start. If you are already in `backend/`, run `docker compose up -d --wait` there;
    Docker Compose finds the file in the parent folder.
+
+### Upgrading from BallastLine
+
+The project was renamed to BallastLane. If you set it up before the rename, stop the API and the frontend, pull the
+changes and follow these steps from the repository root:
+
+1. Remove the old database. This **permanently deletes its data**, which is not migrated. It also frees port 5432:
+
+   ```sh
+   docker compose -p ballastline down -v
+   ```
+
+2. Delete the old build output, which can break the build.
+
+   PowerShell:
+
+   ```powershell
+   Get-ChildItem backend/src, backend/tests -Directory -Recurse -Include bin, obj | Remove-Item -Recurse -Force
+   ```
+
+   bash or zsh:
+
+   ```sh
+   find backend/src backend/tests -type d \( -name bin -o -name obj \) -prune -exec rm -rf {} +
+   ```
+
+   You can also delete the old project folders left in `backend/src/` and `backend/tests/` if they are now empty.
+
+3. Repeat steps 2 to 4 of the [Quick start](#quick-start).
+4. If you used your own [user secrets](#configuration-and-secrets), set them again: the API now reads them under a new
+   `UserSecretsId`.
+5. Sign in again in the browser. The demo account is now the one in [Demo account](#demo-account).
 
 ## Repository layout
 
 ```
 backend/                           Everything for the .NET backend
   src/
-    BallastLine.Domain/            Domain model (no dependencies)
-    BallastLine.Application/       Use cases and abstractions
-    BallastLine.Infrastructure/    EF Core, Dapper, PostgreSQL
-    BallastLine.Api/               HTTP host and composition root
+    BallastLane.Domain/            Domain model (no dependencies)
+    BallastLane.Application/       Use cases and abstractions
+    BallastLane.Infrastructure/    EF Core, Dapper, PostgreSQL
+    BallastLane.Api/               HTTP host and composition root
   tests/
-    BallastLine.UnitTests/
-    BallastLine.IntegrationTests/
-  BallastLine.slnx                 Solution: the list of backend projects
+    BallastLane.UnitTests/
+    BallastLane.IntegrationTests/
+  BallastLane.slnx                 Solution: the list of backend projects
   Directory.Build.props            Build settings shared by all projects
   Directory.Packages.props         NuGet package versions shared by all projects
   global.json                      .NET SDK version and test runner
@@ -200,7 +232,7 @@ Run the commands in this section and in the next three from `backend/`.
 
 ```sh
 dotnet tool restore               # restores dotnet-ef and ReportGenerator
-dotnet build BallastLine.slnx     # restores packages and builds; warnings are errors
+dotnet build BallastLane.slnx     # restores packages and builds; warnings are errors
 ```
 
 ## Database migrations
@@ -210,13 +242,13 @@ startup, so apply migrations explicitly after starting PostgreSQL. First run bot
 `dotnet ef` builds the projects but does not restore their NuGet packages.
 
 ```sh
-dotnet ef database update --project src/BallastLine.Infrastructure --startup-project src/BallastLine.Api
+dotnet ef database update --project src/BallastLane.Infrastructure --startup-project src/BallastLane.Api
 ```
 
 To add a migration after changing the model (replace `MigrationName`):
 
 ```sh
-dotnet ef migrations add MigrationName --project src/BallastLine.Infrastructure --startup-project src/BallastLine.Api --output-dir Persistence/Migrations
+dotnet ef migrations add MigrationName --project src/BallastLane.Infrastructure --startup-project src/BallastLane.Api --output-dir Persistence/Migrations
 ```
 
 | Migration       | Change |
@@ -228,13 +260,13 @@ dotnet ef migrations add MigrationName --project src/BallastLine.Infrastructure 
 To undo `AddTasks`, which **drops the `tasks` table and every task**:
 
 ```sh
-dotnet ef database update AddUsers --project src/BallastLine.Infrastructure --startup-project src/BallastLine.Api
+dotnet ef database update AddUsers --project src/BallastLane.Infrastructure --startup-project src/BallastLane.Api
 ```
 
 To undo `AddTasks` and `AddUsers`, which **also drops the `users` table and every account**:
 
 ```sh
-dotnet ef database update InitialCreate --project src/BallastLine.Infrastructure --startup-project src/BallastLine.Api
+dotnet ef database update InitialCreate --project src/BallastLane.Infrastructure --startup-project src/BallastLane.Api
 ```
 
 ## Running the API
@@ -242,7 +274,7 @@ dotnet ef database update InitialCreate --project src/BallastLine.Infrastructure
 Start the database and apply the migrations first, then:
 
 ```sh
-dotnet run --project src/BallastLine.Api
+dotnet run --project src/BallastLane.Api
 ```
 
 The default `https` launch profile listens on <https://localhost:7080> in the Development environment, and on
@@ -261,7 +293,7 @@ If the database cannot be reached, `/health` returns **503** with `Unhealthy` st
 cause is in the API log. Every other 4xx and 5xx response is an RFC 9457 ProblemDetails document
 (`application/problem+json`) with a `traceId` that also identifies the request in the logs.
 
-For tools that cannot use HTTPS, `dotnet run --project src/BallastLine.Api --launch-profile http` serves only
+For tools that cannot use HTTPS, `dotnet run --project src/BallastLane.Api --launch-profile http` serves only
 <http://localhost:5080>. The frontend dev server expects the `https` profile.
 
 ## Authentication API
@@ -350,7 +382,7 @@ With the API running and the [demo account](#demo-account) seeded. Replace the d
 bash or zsh (needs [jq](https://jqlang.org/)):
 
 ```sh
-TOKEN=$(curl -s https://localhost:7080/api/auth/login -H "Content-Type: application/json"   -d '{"email":"demo@ballastline.example","password":"BallastLine-Demo-1"}' | jq -r .accessToken)
+TOKEN=$(curl -s https://localhost:7080/api/auth/login -H "Content-Type: application/json"   -d '{"email":"demo@ballastlane.example","password":"BallastLane-Demo-1"}' | jq -r .accessToken)
 
 curl -i https://localhost:7080/api/tasks -H "Authorization: Bearer $TOKEN"   -H "Content-Type: application/json" -d '{"title":"Buy milk","dueDate":"2027-01-15"}'
 
@@ -361,7 +393,7 @@ PowerShell:
 
 ```powershell
 $login = Invoke-RestMethod https://localhost:7080/api/auth/login -Method Post -ContentType application/json `
-  -Body '{"email":"demo@ballastline.example","password":"BallastLine-Demo-1"}'
+  -Body '{"email":"demo@ballastlane.example","password":"BallastLane-Demo-1"}'
 $headers = @{ Authorization = "Bearer $($login.accessToken)" }
 
 Invoke-RestMethod https://localhost:7080/api/tasks -Method Post -Headers $headers -ContentType application/json `
@@ -399,16 +431,16 @@ To use your own secrets locally without editing committed files, store them with
 `appsettings.Development.json`. From `backend/`, replace each `<value>` with a generated one:
 
 ```sh
-dotnet user-secrets set "Jwt:SigningKey" "<value>" --project src/BallastLine.Api
-dotnet user-secrets set "PasswordHashing:Pepper" "<value>" --project src/BallastLine.Api
-dotnet user-secrets list --project src/BallastLine.Api
+dotnet user-secrets set "Jwt:SigningKey" "<value>" --project src/BallastLane.Api
+dotnet user-secrets set "PasswordHashing:Pepper" "<value>" --project src/BallastLane.Api
+dotnet user-secrets list --project src/BallastLane.Api
 ```
 
 A new pepper does not match the demo account if it was already seeded; recreate the database as described in
 [Troubleshooting](#troubleshooting). To return to the committed values:
 
 ```sh
-dotnet user-secrets clear --project src/BallastLine.Api
+dotnet user-secrets clear --project src/BallastLane.Api
 ```
 
 ## HTTPS
@@ -459,9 +491,9 @@ Tests run on Microsoft.Testing.Platform (configured in `global.json`). Integrati
 PostgreSQL container with Testcontainers, so Docker must be running; the compose database is not needed.
 
 ```sh
-dotnet test --solution BallastLine.slnx                       # all tests
-dotnet test --project tests/BallastLine.UnitTests     # unit tests only
-dotnet test --project tests/BallastLine.IntegrationTests
+dotnet test --solution BallastLane.slnx                       # all tests
+dotnet test --project tests/BallastLane.UnitTests     # unit tests only
+dotnet test --project tests/BallastLane.IntegrationTests
 ```
 
 To run all tests and merge unit and integration coverage into **one** report:

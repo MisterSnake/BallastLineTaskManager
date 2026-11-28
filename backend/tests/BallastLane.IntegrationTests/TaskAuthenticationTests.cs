@@ -1,13 +1,13 @@
 using System.Net;
 using System.Net.Http.Headers;
 using System.Net.Http.Json;
-using BallastLine.IntegrationTests.Infrastructure;
+using BallastLane.IntegrationTests.Infrastructure;
 using Dapper;
 using Microsoft.AspNetCore.TestHost;
 using Microsoft.Extensions.DependencyInjection;
 using Npgsql;
 
-namespace BallastLine.IntegrationTests;
+namespace BallastLane.IntegrationTests;
 
 /// <summary>Every task endpoint needs a valid access token.</summary>
 public sealed class TaskAuthenticationTests(PostgresContainerFixture postgres) : TaskApiTestBase(postgres)

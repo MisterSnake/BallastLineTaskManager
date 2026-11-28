@@ -1,6 +1,6 @@
-using BallastLine.Domain.Users;
+using BallastLane.Domain.Users;
 
-namespace BallastLine.UnitTests.Domain;
+namespace BallastLane.UnitTests.Domain;
 
 public class EmailNormalizerTests
 {

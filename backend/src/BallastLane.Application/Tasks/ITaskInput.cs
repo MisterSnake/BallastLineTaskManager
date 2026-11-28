@@ -1,6 +1,6 @@
-using BallastLine.Domain.Tasks;
+using BallastLane.Domain.Tasks;
 
-namespace BallastLine.Application.Tasks;
+namespace BallastLane.Application.Tasks;
 
 /// <summary>The values a client may set on a task. They are nullable because a request can omit them.</summary>
 public interface ITaskInput

@@ -1,6 +1,6 @@
-using BallastLine.Application.Users.Login;
+using BallastLane.Application.Users.Login;
 
-namespace BallastLine.UnitTests.Application.Users;
+namespace BallastLane.UnitTests.Application.Users;
 
 public class LoginQueryValidatorTests
 {

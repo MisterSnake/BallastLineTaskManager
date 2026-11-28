@@ -2,12 +2,12 @@
 
   <PropertyGroup>
     <!-- Lets `dotnet user-secrets` override the committed development secrets. -->
-    <UserSecretsId>ballastline-api</UserSecretsId>
+    <UserSecretsId>ballastlane-api</UserSecretsId>
   </PropertyGroup>
 
   <ItemGroup>
-    <ProjectReference Include="..\BallastLine.Application\BallastLine.Application.csproj" />
-    <ProjectReference Include="..\BallastLine.Infrastructure\BallastLine.Infrastructure.csproj" />
+    <ProjectReference Include="..\BallastLane.Application\BallastLane.Application.csproj" />
+    <ProjectReference Include="..\BallastLane.Infrastructure\BallastLane.Infrastructure.csproj" />
   </ItemGroup>
 
   <ItemGroup>

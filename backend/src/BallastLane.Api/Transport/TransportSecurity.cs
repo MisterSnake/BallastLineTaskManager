@@ -2,7 +2,7 @@ using System.Net;
 using Microsoft.AspNetCore.HttpOverrides;
 using IPNetwork = System.Net.IPNetwork;
 
-namespace BallastLine.Api.Transport;
+namespace BallastLane.Api.Transport;
 
 /// <summary>Credentials and tokens travel only over HTTPS.</summary>
 public static class TransportSecurity

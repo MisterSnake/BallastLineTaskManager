@@ -1,7 +1,7 @@
 using Microsoft.AspNetCore.Diagnostics;
 using Microsoft.AspNetCore.Mvc;
 
-namespace BallastLine.Api.ErrorHandling;
+namespace BallastLane.Api.ErrorHandling;
 
 /// <summary>
 /// Maps requests the server cannot read, such as invalid JSON, to their client error status (usually 400).

@@ -1,5 +1,5 @@
-using BallastLine.Application;
-using BallastLine.Application.Behaviors;
+using BallastLane.Application;
+using BallastLane.Application.Behaviors;
 using Bogus;
 using FluentValidation;
 using MediatR;
@@ -7,7 +7,7 @@ using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using ValidationException = FluentValidation.ValidationException;
 
-namespace BallastLine.UnitTests.Application;
+namespace BallastLane.UnitTests.Application;
 
 public class ValidationBehaviorTests
 {

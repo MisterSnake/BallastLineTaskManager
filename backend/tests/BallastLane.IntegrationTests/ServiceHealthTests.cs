@@ -1,8 +1,8 @@
 using System.Net;
 using System.Text.Json;
-using BallastLine.IntegrationTests.Infrastructure;
+using BallastLane.IntegrationTests.Infrastructure;
 
-namespace BallastLine.IntegrationTests;
+namespace BallastLane.IntegrationTests;
 
 /// <summary>Covers the scenarios of the service-health specification.</summary>
 public class ServiceHealthTests(PostgresContainerFixture postgres)

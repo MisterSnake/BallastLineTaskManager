@@ -1,6 +1,6 @@
 using System.Net;
-using BallastLine.Infrastructure.Persistence;
-using BallastLine.IntegrationTests.Infrastructure;
+using BallastLane.Infrastructure.Persistence;
+using BallastLane.IntegrationTests.Infrastructure;
 using Dapper;
 using Microsoft.AspNetCore.Hosting;
 using Microsoft.AspNetCore.Mvc.Testing;
@@ -11,7 +11,7 @@ using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging;
 using Npgsql;
 
-namespace BallastLine.IntegrationTests;
+namespace BallastLane.IntegrationTests;
 
 public class DemoUserSeedingTests(PostgresContainerFixture postgres)
 {

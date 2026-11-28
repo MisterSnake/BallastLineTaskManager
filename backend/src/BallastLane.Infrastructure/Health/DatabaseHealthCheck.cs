@@ -1,9 +1,9 @@
-using BallastLine.Application.Abstractions.Data;
+using BallastLane.Application.Abstractions.Data;
 using Dapper;
 using Microsoft.Extensions.Diagnostics.HealthChecks;
 using Microsoft.Extensions.Logging;
 
-namespace BallastLine.Infrastructure.Health;
+namespace BallastLane.Infrastructure.Health;
 
 /// <summary>Reports whether the database can be reached through the read path.</summary>
 public sealed partial class DatabaseHealthCheck(

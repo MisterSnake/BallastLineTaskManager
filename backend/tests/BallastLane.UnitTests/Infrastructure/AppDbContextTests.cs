@@ -1,9 +1,9 @@
 using System.Reflection;
-using BallastLine.Infrastructure.Persistence;
+using BallastLane.Infrastructure.Persistence;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Metadata.Builders;
 
-namespace BallastLine.UnitTests.Infrastructure;
+namespace BallastLane.UnitTests.Infrastructure;
 
 public class AppDbContextTests
 {

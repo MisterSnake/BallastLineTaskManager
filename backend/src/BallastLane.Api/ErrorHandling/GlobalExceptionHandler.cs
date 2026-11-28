@@ -1,7 +1,7 @@
 using Microsoft.AspNetCore.Diagnostics;
 using Microsoft.AspNetCore.Mvc;
 
-namespace BallastLine.Api.ErrorHandling;
+namespace BallastLane.Api.ErrorHandling;
 
 /// <summary>Last handler in the chain: logs the exception and returns a 500 that exposes no internals.</summary>
 public sealed partial class GlobalExceptionHandler(

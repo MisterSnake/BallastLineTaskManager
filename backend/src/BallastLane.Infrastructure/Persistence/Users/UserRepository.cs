@@ -1,10 +1,10 @@
-using BallastLine.Application.Abstractions.Users;
-using BallastLine.Domain.Users;
-using BallastLine.Infrastructure.Persistence.Configurations;
+using BallastLane.Application.Abstractions.Users;
+using BallastLane.Domain.Users;
+using BallastLane.Infrastructure.Persistence.Configurations;
 using Microsoft.EntityFrameworkCore;
 using Npgsql;
 
-namespace BallastLine.Infrastructure.Persistence.Users;
+namespace BallastLane.Infrastructure.Persistence.Users;
 
 internal sealed class UserRepository(AppDbContext context) : IUserRepository
 {

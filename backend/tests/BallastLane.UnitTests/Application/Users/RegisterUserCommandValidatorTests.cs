@@ -1,7 +1,7 @@
-using BallastLine.Application.Users.Register;
+using BallastLane.Application.Users.Register;
 using Bogus;
 
-namespace BallastLine.UnitTests.Application.Users;
+namespace BallastLane.UnitTests.Application.Users;
 
 public class RegisterUserCommandValidatorTests
 {

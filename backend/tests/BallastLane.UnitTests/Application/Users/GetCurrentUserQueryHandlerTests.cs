@@ -1,9 +1,9 @@
-using BallastLine.Application.Abstractions.Users;
-using BallastLine.Application.Users.GetCurrent;
+using BallastLane.Application.Abstractions.Users;
+using BallastLane.Application.Users.GetCurrent;
 using Bogus;
 using NSubstitute;
 
-namespace BallastLine.UnitTests.Application.Users;
+namespace BallastLane.UnitTests.Application.Users;
 
 public class GetCurrentUserQueryHandlerTests
 {

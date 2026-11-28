@@ -1,9 +1,9 @@
-using BallastLine.Domain.Tasks;
-using BallastLine.Domain.Users;
+using BallastLane.Domain.Tasks;
+using BallastLane.Domain.Users;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Metadata.Builders;
 
-namespace BallastLine.Infrastructure.Persistence.Configurations;
+namespace BallastLane.Infrastructure.Persistence.Configurations;
 
 /// <summary>Maps <see cref="TaskItem"/>. The Dapper queries use the same table and column names.</summary>
 internal sealed class TaskItemConfiguration : IEntityTypeConfiguration<TaskItem>

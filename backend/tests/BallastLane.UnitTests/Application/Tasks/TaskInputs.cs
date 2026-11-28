@@ -1,7 +1,7 @@
-using BallastLine.Domain.Tasks;
+using BallastLane.Domain.Tasks;
 using Bogus;
 
-namespace BallastLine.UnitTests.Application.Tasks;
+namespace BallastLane.UnitTests.Application.Tasks;
 
 /// <summary>Shared values for the task tests.</summary>
 internal static class TaskInputs

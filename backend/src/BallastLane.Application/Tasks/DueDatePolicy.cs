@@ -1,4 +1,4 @@
-namespace BallastLine.Application.Tasks;
+namespace BallastLane.Application.Tasks;
 
 /// <summary>The one definition of "a due date cannot be in the past", shared by create and update.</summary>
 public static class DueDatePolicy

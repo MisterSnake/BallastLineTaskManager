@@ -1,6 +1,6 @@
 using MediatR;
 
-namespace BallastLine.Application.Users.Register;
+namespace BallastLane.Application.Users.Register;
 
 /// <summary>
 /// Creates an account. It succeeds whether or not the email is already registered, so that the outcome does not

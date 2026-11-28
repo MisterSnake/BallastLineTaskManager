@@ -1,12 +1,12 @@
-using BallastLine.Application.Abstractions.Data;
-using BallastLine.Infrastructure;
-using BallastLine.Infrastructure.Persistence;
+using BallastLane.Application.Abstractions.Data;
+using BallastLane.Infrastructure;
+using BallastLane.Infrastructure.Persistence;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Npgsql;
 
-namespace BallastLine.UnitTests.Infrastructure;
+namespace BallastLane.UnitTests.Infrastructure;
 
 public class DependencyInjectionTests
 {

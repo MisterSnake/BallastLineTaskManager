@@ -1,7 +1,7 @@
 using System.Text.Json;
-using BallastLine.Api.ErrorHandling;
-using BallastLine.Application.Tasks;
-using BallastLine.Application.Users.Login;
+using BallastLane.Api.ErrorHandling;
+using BallastLane.Application.Tasks;
+using BallastLane.Application.Users.Login;
 using Bogus;
 using FluentValidation.Results;
 using Microsoft.AspNetCore.Diagnostics;
@@ -12,7 +12,7 @@ using Microsoft.Extensions.Logging;
 using NSubstitute;
 using ValidationException = FluentValidation.ValidationException;
 
-namespace BallastLine.UnitTests.Api;
+namespace BallastLane.UnitTests.Api;
 
 public sealed class ExceptionHandlerTests : IDisposable
 {

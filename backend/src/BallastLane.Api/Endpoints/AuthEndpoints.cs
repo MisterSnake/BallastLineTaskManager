@@ -1,13 +1,13 @@
 using System.Security.Claims;
-using BallastLine.Api.RateLimiting;
-using BallastLine.Application.Users.GetCurrent;
-using BallastLine.Application.Users.Login;
-using BallastLine.Application.Users.Register;
+using BallastLane.Api.RateLimiting;
+using BallastLane.Application.Users.GetCurrent;
+using BallastLane.Application.Users.Login;
+using BallastLane.Application.Users.Register;
 using MediatR;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.IdentityModel.JsonWebTokens;
 
-namespace BallastLine.Api.Endpoints;
+namespace BallastLane.Api.Endpoints;
 
 public static class AuthEndpoints
 {

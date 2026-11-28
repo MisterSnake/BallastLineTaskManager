@@ -1,10 +1,10 @@
 using System.Security.Claims;
-using BallastLine.Application.Abstractions.Security;
+using BallastLane.Application.Abstractions.Security;
 using Microsoft.Extensions.Options;
 using Microsoft.IdentityModel.JsonWebTokens;
 using Microsoft.IdentityModel.Tokens;
 
-namespace BallastLine.Infrastructure.Security;
+namespace BallastLane.Infrastructure.Security;
 
 public sealed class JwtAccessTokenIssuer(IOptions<JwtOptions> options, TimeProvider timeProvider)
     : IAccessTokenIssuer

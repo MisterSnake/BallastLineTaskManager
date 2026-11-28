@@ -1,6 +1,6 @@
 using Microsoft.AspNetCore.Http.Metadata;
 
-namespace BallastLine.Api.RequestLimits;
+namespace BallastLane.Api.RequestLimits;
 
 /// <summary>
 /// Rejects a body whose declared length is over the endpoint's <see cref="IRequestSizeLimitMetadata"/> before it

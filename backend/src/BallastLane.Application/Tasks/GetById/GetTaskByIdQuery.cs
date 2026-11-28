@@ -1,7 +1,7 @@
-using BallastLine.Application.Abstractions.Tasks;
+using BallastLane.Application.Abstractions.Tasks;
 using MediatR;
 
-namespace BallastLine.Application.Tasks.GetById;
+namespace BallastLane.Application.Tasks.GetById;
 
 public sealed record GetTaskByIdQuery(Guid OwnerId, Guid Id) : IRequest<TaskDto>;
 

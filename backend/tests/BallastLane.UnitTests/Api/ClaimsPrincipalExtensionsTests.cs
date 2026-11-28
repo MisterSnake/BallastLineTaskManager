@@ -1,7 +1,7 @@
 using System.Security.Claims;
-using BallastLine.Api.Authentication;
+using BallastLane.Api.Authentication;
 
-namespace BallastLine.UnitTests.Api;
+namespace BallastLane.UnitTests.Api;
 
 public class ClaimsPrincipalExtensionsTests
 {

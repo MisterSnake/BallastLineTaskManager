@@ -6,10 +6,10 @@
   </PropertyGroup>
 
   <ItemGroup>
-    <ProjectReference Include="../../src/BallastLine.Domain/BallastLine.Domain.csproj" />
-    <ProjectReference Include="../../src/BallastLine.Application/BallastLine.Application.csproj" />
-    <ProjectReference Include="../../src/BallastLine.Infrastructure/BallastLine.Infrastructure.csproj" />
-    <ProjectReference Include="../../src/BallastLine.Api/BallastLine.Api.csproj" />
+    <ProjectReference Include="../../src/BallastLane.Domain/BallastLane.Domain.csproj" />
+    <ProjectReference Include="../../src/BallastLane.Application/BallastLane.Application.csproj" />
+    <ProjectReference Include="../../src/BallastLane.Infrastructure/BallastLane.Infrastructure.csproj" />
+    <ProjectReference Include="../../src/BallastLane.Api/BallastLane.Api.csproj" />
   </ItemGroup>
 
   <ItemGroup>

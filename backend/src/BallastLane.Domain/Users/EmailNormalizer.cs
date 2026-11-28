@@ -1,4 +1,4 @@
-namespace BallastLine.Domain.Users;
+namespace BallastLane.Domain.Users;
 
 /// <summary>The one definition of when two email addresses identify the same account.</summary>
 public static class EmailNormalizer

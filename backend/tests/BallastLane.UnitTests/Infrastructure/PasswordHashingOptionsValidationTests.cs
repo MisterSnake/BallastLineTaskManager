@@ -1,9 +1,9 @@
 using System.Security.Cryptography;
 using System.Text.Json;
-using BallastLine.Infrastructure.Security;
+using BallastLane.Infrastructure.Security;
 using Microsoft.Extensions.Options;
 
-namespace BallastLine.UnitTests.Infrastructure;
+namespace BallastLane.UnitTests.Infrastructure;
 
 public class PasswordHashingOptionsValidationTests
 {

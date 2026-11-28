@@ -1,6 +1,6 @@
-using BallastLine.Domain.Tasks;
+using BallastLane.Domain.Tasks;
 
-namespace BallastLine.Api.Endpoints;
+namespace BallastLane.Api.Endpoints;
 
 // The bodies have no owner: it comes only from the access token, so a client cannot state it. The values are
 // nullable because a request can omit them.

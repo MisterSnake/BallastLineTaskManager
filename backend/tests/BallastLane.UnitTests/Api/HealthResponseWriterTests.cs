@@ -1,9 +1,9 @@
 using System.Text.Json;
-using BallastLine.Api.Health;
+using BallastLane.Api.Health;
 using Microsoft.AspNetCore.Http;
 using Microsoft.Extensions.Diagnostics.HealthChecks;
 
-namespace BallastLine.UnitTests.Api;
+namespace BallastLane.UnitTests.Api;
 
 public class HealthResponseWriterTests
 {

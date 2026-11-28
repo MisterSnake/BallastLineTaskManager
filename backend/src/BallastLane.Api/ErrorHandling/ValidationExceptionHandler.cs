@@ -2,7 +2,7 @@ using System.Text.Json;
 using FluentValidation;
 using Microsoft.AspNetCore.Diagnostics;
 
-namespace BallastLine.Api.ErrorHandling;
+namespace BallastLane.Api.ErrorHandling;
 
 /// <summary>Maps validation failures to 400 with the messages grouped by field.</summary>
 public sealed class ValidationExceptionHandler(IProblemDetailsService problemDetailsService) : IExceptionHandler

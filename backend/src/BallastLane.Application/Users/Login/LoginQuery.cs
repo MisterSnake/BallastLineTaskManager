@@ -1,7 +1,7 @@
-using BallastLine.Application.Abstractions.Users;
+using BallastLane.Application.Abstractions.Users;
 using MediatR;
 
-namespace BallastLine.Application.Users.Login;
+namespace BallastLane.Application.Users.Login;
 
 /// <summary>
 /// Exchanges an email and password for an access token. It is a query because issuing a token changes no state.

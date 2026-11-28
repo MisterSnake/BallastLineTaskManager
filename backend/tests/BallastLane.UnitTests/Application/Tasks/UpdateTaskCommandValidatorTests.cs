@@ -1,7 +1,7 @@
-using BallastLine.Application.Tasks.Update;
-using BallastLine.Domain.Tasks;
+using BallastLane.Application.Tasks.Update;
+using BallastLane.Domain.Tasks;
 
-namespace BallastLine.UnitTests.Application.Tasks;
+namespace BallastLane.UnitTests.Application.Tasks;
 
 public class UpdateTaskCommandValidatorTests
 {

@@ -1,8 +1,8 @@
-using BallastLine.Application.Common;
-using BallastLine.Application.Tasks;
-using BallastLine.Domain.Tasks;
+using BallastLane.Application.Common;
+using BallastLane.Application.Tasks;
+using BallastLane.Domain.Tasks;
 
-namespace BallastLine.Application.Abstractions.Tasks;
+namespace BallastLane.Application.Abstractions.Tasks;
 
 /// <summary>The read side of task storage. Every read is limited to one owner.</summary>
 public interface ITaskReader

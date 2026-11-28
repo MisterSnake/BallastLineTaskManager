@@ -2,7 +2,7 @@ using Microsoft.EntityFrameworkCore.Migrations;
 
 #nullable disable
 
-namespace BallastLine.Infrastructure.Persistence.Migrations;
+namespace BallastLane.Infrastructure.Persistence.Migrations;
 
 /// <inheritdoc />
 public partial class _20261128175906_InitialCreate : Migration

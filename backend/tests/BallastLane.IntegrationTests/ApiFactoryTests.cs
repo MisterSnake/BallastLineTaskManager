@@ -1,8 +1,8 @@
 using System.Net;
 using System.Net.Http.Json;
-using BallastLine.IntegrationTests.Infrastructure;
+using BallastLane.IntegrationTests.Infrastructure;
 
-namespace BallastLine.IntegrationTests;
+namespace BallastLane.IntegrationTests;
 
 public class ApiFactoryTests(PostgresContainerFixture postgres)
 {

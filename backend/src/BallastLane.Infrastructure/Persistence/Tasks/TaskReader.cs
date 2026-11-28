@@ -1,11 +1,11 @@
-using BallastLine.Application.Abstractions.Data;
-using BallastLine.Application.Abstractions.Tasks;
-using BallastLine.Application.Common;
-using BallastLine.Application.Tasks;
-using BallastLine.Domain.Tasks;
+using BallastLane.Application.Abstractions.Data;
+using BallastLane.Application.Abstractions.Tasks;
+using BallastLane.Application.Common;
+using BallastLane.Application.Tasks;
+using BallastLane.Domain.Tasks;
 using Dapper;
 
-namespace BallastLine.Infrastructure.Persistence.Tasks;
+namespace BallastLane.Infrastructure.Persistence.Tasks;
 
 internal sealed class TaskReader(IDbConnectionFactory connectionFactory) : ITaskReader
 {

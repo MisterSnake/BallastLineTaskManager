@@ -1,6 +1,6 @@
-using BallastLine.Application.Tasks.List;
+using BallastLane.Application.Tasks.List;
 
-namespace BallastLine.UnitTests.Application.Tasks;
+namespace BallastLane.UnitTests.Application.Tasks;
 
 public class ListTasksQueryValidatorTests
 {

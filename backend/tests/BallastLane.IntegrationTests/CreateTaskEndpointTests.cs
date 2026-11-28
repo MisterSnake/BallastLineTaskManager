@@ -2,9 +2,9 @@ using System.Net;
 using System.Net.Http.Json;
 using System.Text;
 using System.Text.Json;
-using BallastLine.IntegrationTests.Infrastructure;
+using BallastLane.IntegrationTests.Infrastructure;
 
-namespace BallastLine.IntegrationTests;
+namespace BallastLane.IntegrationTests;
 
 /// <summary><c>POST /api/tasks</c>.</summary>
 public sealed class CreateTaskEndpointTests(PostgresContainerFixture postgres) : TaskApiTestBase(postgres)

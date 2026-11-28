@@ -4,7 +4,7 @@ using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.RateLimiting;
 using Microsoft.Extensions.Options;
 
-namespace BallastLine.Api.RateLimiting;
+namespace BallastLane.Api.RateLimiting;
 
 /// <summary>How many auth requests one client IP may send per window.</summary>
 public sealed class AuthRateLimitOptions

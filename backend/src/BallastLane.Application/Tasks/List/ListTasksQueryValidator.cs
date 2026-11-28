@@ -1,7 +1,7 @@
-using BallastLine.Domain.Tasks;
+using BallastLane.Domain.Tasks;
 using FluentValidation;
 
-namespace BallastLine.Application.Tasks.List;
+namespace BallastLane.Application.Tasks.List;
 
 public sealed class ListTasksQueryValidator : AbstractValidator<ListTasksQuery>
 {

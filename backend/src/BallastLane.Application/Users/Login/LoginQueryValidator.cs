@@ -1,6 +1,6 @@
 using FluentValidation;
 
-namespace BallastLine.Application.Users.Login;
+namespace BallastLane.Application.Users.Login;
 
 /// <summary>
 /// Requires both values and bounds their length, which also bounds the cost of verification. Registration rules

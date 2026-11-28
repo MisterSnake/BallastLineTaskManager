@@ -1,7 +1,7 @@
 using System.Reflection;
 using Microsoft.EntityFrameworkCore;
 
-namespace BallastLine.Infrastructure.Persistence;
+namespace BallastLane.Infrastructure.Persistence;
 
 /// <summary>
 /// The write-side database context. Entities are mapped only through <see cref="IEntityTypeConfiguration{TEntity}"/>

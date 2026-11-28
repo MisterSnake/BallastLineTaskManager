@@ -1,8 +1,8 @@
-using BallastLine.Application.Tasks;
+using BallastLane.Application.Tasks;
 using Microsoft.AspNetCore.Diagnostics;
 using Microsoft.AspNetCore.Mvc;
 
-namespace BallastLine.Api.ErrorHandling;
+namespace BallastLane.Api.ErrorHandling;
 
 /// <summary>Maps a token whose account no longer exists to 401: it identifies nobody.</summary>
 public sealed class TaskOwnerNotFoundExceptionHandler(IProblemDetailsService problemDetailsService)

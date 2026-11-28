@@ -1,7 +1,7 @@
 using FluentValidation;
 using MediatR;
 
-namespace BallastLine.Application.Behaviors;
+namespace BallastLane.Application.Behaviors;
 
 /// <summary>Runs every validator registered for a request before its handler is invoked.</summary>
 public sealed class ValidationBehavior<TRequest, TResponse>(IEnumerable<IValidator<TRequest>> validators)

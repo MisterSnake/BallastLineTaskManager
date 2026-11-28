@@ -1,7 +1,7 @@
 using System.Data;
 using Dapper;
 
-namespace BallastLine.Infrastructure.Persistence;
+namespace BallastLane.Infrastructure.Persistence;
 
 /// <summary>Maps PostgreSQL <c>date</c> to <see cref="DateOnly"/>, without depending on Dapper's own handling.</summary>
 internal sealed class DateOnlyTypeHandler : SqlMapper.TypeHandler<DateOnly>

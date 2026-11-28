@@ -1,11 +1,11 @@
 using System.Globalization;
 using System.Security.Cryptography;
 using System.Text;
-using BallastLine.Application.Abstractions.Security;
+using BallastLane.Application.Abstractions.Security;
 using Konscious.Security.Cryptography;
 using Microsoft.Extensions.Options;
 
-namespace BallastLine.Infrastructure.Security;
+namespace BallastLane.Infrastructure.Security;
 
 /// <summary>
 /// Argon2id with a random salt per hash and the pepper passed as the algorithm's secret input. Hashes are PHC

@@ -1,4 +1,4 @@
-namespace BallastLine.Domain.Users;
+namespace BallastLane.Domain.Users;
 
 /// <summary>A registered account.</summary>
 public sealed class User

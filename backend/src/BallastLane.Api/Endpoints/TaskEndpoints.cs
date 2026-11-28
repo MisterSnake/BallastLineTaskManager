@@ -1,14 +1,14 @@
 using System.Security.Claims;
-using BallastLine.Api.Authentication;
-using BallastLine.Application.Tasks.Create;
-using BallastLine.Application.Tasks.Delete;
-using BallastLine.Application.Tasks.GetById;
-using BallastLine.Application.Tasks.List;
-using BallastLine.Application.Tasks.Update;
+using BallastLane.Api.Authentication;
+using BallastLane.Application.Tasks.Create;
+using BallastLane.Application.Tasks.Delete;
+using BallastLane.Application.Tasks.GetById;
+using BallastLane.Application.Tasks.List;
+using BallastLane.Application.Tasks.Update;
 using MediatR;
 using Microsoft.AspNetCore.Mvc;
 
-namespace BallastLine.Api.Endpoints;
+namespace BallastLane.Api.Endpoints;
 
 public static class TaskEndpoints
 {

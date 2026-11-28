@@ -1,10 +1,10 @@
 using System.Data.Common;
-using BallastLine.Application.Users.Register;
+using BallastLane.Application.Users.Register;
 using MediatR;
 using Microsoft.Extensions.Options;
 using Npgsql;
 
-namespace BallastLine.Api.Seeding;
+namespace BallastLane.Api.Seeding;
 
 public sealed class DemoUserOptions
 {

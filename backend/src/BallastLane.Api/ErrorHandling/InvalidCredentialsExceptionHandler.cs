@@ -1,8 +1,8 @@
-using BallastLine.Application.Users.Login;
+using BallastLane.Application.Users.Login;
 using Microsoft.AspNetCore.Diagnostics;
 using Microsoft.AspNetCore.Mvc;
 
-namespace BallastLine.Api.ErrorHandling;
+namespace BallastLane.Api.ErrorHandling;
 
 /// <summary>
 /// Maps a refused login to 401. The response is the same whatever the cause, so it does not reveal whether the

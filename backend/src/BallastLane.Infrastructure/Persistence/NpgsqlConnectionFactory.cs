@@ -1,8 +1,8 @@
 using System.Data.Common;
-using BallastLine.Application.Abstractions.Data;
+using BallastLane.Application.Abstractions.Data;
 using Npgsql;
 
-namespace BallastLine.Infrastructure.Persistence;
+namespace BallastLane.Infrastructure.Persistence;
 
 internal sealed class NpgsqlConnectionFactory(NpgsqlDataSource dataSource) : IDbConnectionFactory
 {

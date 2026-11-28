@@ -1,11 +1,11 @@
-using BallastLine.Infrastructure.Persistence;
-using BallastLine.IntegrationTests.Infrastructure;
+using BallastLane.Infrastructure.Persistence;
+using BallastLane.IntegrationTests.Infrastructure;
 using Microsoft.EntityFrameworkCore;
 using Testcontainers.PostgreSql;
 
 [assembly: AssemblyFixture(typeof(PostgresContainerFixture))]
 
-namespace BallastLine.IntegrationTests.Infrastructure;
+namespace BallastLane.IntegrationTests.Infrastructure;
 
 /// <summary>
 /// Starts one PostgreSQL container that is shared by every integration test in the run, and builds its schema

@@ -1,12 +1,12 @@
 using System.Security.Cryptography;
-using BallastLine.Infrastructure.Security;
-using BallastLine.UnitTests.Application.Users;
+using BallastLane.Infrastructure.Security;
+using BallastLane.UnitTests.Application.Users;
 using Bogus;
 using Microsoft.Extensions.Options;
 using Microsoft.IdentityModel.JsonWebTokens;
 using Microsoft.IdentityModel.Tokens;
 
-namespace BallastLine.UnitTests.Infrastructure;
+namespace BallastLane.UnitTests.Infrastructure;
 
 public class JwtAccessTokenIssuerTests
 {
@@ -75,7 +75,7 @@ public class JwtAccessTokenIssuerTests
         result.IsValid.ShouldBe(sameKey);
     }
 
-    private BallastLine.Application.Abstractions.Security.AccessToken Issue() =>
+    private BallastLane.Application.Abstractions.Security.AccessToken Issue() =>
         new JwtAccessTokenIssuer(Options.Create(_options), new FixedTimeProvider(Now))
             .Issue(_userId, _displayName);
 

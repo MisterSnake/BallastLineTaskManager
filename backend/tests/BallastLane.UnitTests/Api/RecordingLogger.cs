@@ -1,6 +1,6 @@
 using Microsoft.Extensions.Logging;
 
-namespace BallastLine.UnitTests.Api;
+namespace BallastLane.UnitTests.Api;
 
 internal sealed class RecordingLogger<T> : ILogger<T>
 {

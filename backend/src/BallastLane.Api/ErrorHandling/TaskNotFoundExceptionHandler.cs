@@ -1,8 +1,8 @@
-using BallastLine.Application.Tasks;
+using BallastLane.Application.Tasks;
 using Microsoft.AspNetCore.Diagnostics;
 using Microsoft.AspNetCore.Mvc;
 
-namespace BallastLine.Api.ErrorHandling;
+namespace BallastLane.Api.ErrorHandling;
 
 /// <summary>
 /// Maps a task the caller does not have to 404. The response is fixed, so it is the same for a task of another

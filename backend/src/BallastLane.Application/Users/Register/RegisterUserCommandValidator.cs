@@ -1,6 +1,6 @@
 using FluentValidation;
 
-namespace BallastLine.Application.Users.Register;
+namespace BallastLane.Application.Users.Register;
 
 /// <summary>Checks only the input, never the database, so a rejection says nothing about existing accounts.</summary>
 public sealed class RegisterUserCommandValidator : AbstractValidator<RegisterUserCommand>

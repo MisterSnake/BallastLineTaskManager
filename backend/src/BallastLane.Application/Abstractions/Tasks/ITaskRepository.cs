@@ -1,7 +1,7 @@
-using BallastLine.Application.Tasks;
-using BallastLine.Domain.Tasks;
+using BallastLane.Application.Tasks;
+using BallastLane.Domain.Tasks;
 
-namespace BallastLine.Application.Abstractions.Tasks;
+namespace BallastLane.Application.Abstractions.Tasks;
 
 /// <summary>The write side of task storage. A stored task is reachable only together with its owner's id.</summary>
 public interface ITaskRepository

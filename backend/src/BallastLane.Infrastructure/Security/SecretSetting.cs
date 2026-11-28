@@ -1,6 +1,6 @@
 using Microsoft.Extensions.Hosting;
 
-namespace BallastLine.Infrastructure.Security;
+namespace BallastLane.Infrastructure.Security;
 
 /// <summary>The rules that every configured secret must meet.</summary>
 internal static class SecretSetting

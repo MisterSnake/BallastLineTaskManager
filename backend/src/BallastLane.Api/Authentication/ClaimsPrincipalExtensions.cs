@@ -1,7 +1,7 @@
 using System.Security.Claims;
 using Microsoft.IdentityModel.JsonWebTokens;
 
-namespace BallastLine.Api.Authentication;
+namespace BallastLane.Api.Authentication;
 
 public static class ClaimsPrincipalExtensions
 {

@@ -1,12 +1,12 @@
 using System.Data.Common;
-using BallastLine.Application.Abstractions.Data;
-using BallastLine.Infrastructure.Health;
+using BallastLane.Application.Abstractions.Data;
+using BallastLane.Infrastructure.Health;
 using Microsoft.Extensions.Diagnostics.HealthChecks;
 using Microsoft.Extensions.Logging.Abstractions;
 using NSubstitute;
 using NSubstitute.ExceptionExtensions;
 
-namespace BallastLine.UnitTests.Infrastructure;
+namespace BallastLane.UnitTests.Infrastructure;
 
 public class DatabaseHealthCheckTests
 {

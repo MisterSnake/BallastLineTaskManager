@@ -1,12 +1,12 @@
-using BallastLine.Application.Abstractions.Security;
-using BallastLine.Application.Abstractions.Users;
-using BallastLine.Application.Users.Register;
-using BallastLine.Domain.Users;
-using BallastLine.UnitTests.Api;
+using BallastLane.Application.Abstractions.Security;
+using BallastLane.Application.Abstractions.Users;
+using BallastLane.Application.Users.Register;
+using BallastLane.Domain.Users;
+using BallastLane.UnitTests.Api;
 using Bogus;
 using NSubstitute;
 
-namespace BallastLine.UnitTests.Application.Users;
+namespace BallastLane.UnitTests.Application.Users;
 
 public class RegisterUserCommandHandlerTests
 {

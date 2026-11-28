@@ -1,7 +1,7 @@
-using BallastLine.Application.Abstractions.Tasks;
+using BallastLane.Application.Abstractions.Tasks;
 using MediatR;
 
-namespace BallastLine.Application.Tasks.Delete;
+namespace BallastLane.Application.Tasks.Delete;
 
 public sealed record DeleteTaskCommand(Guid OwnerId, Guid Id) : IRequest;
 

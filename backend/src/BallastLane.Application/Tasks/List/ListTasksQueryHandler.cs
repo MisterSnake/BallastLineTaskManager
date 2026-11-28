@@ -1,9 +1,9 @@
-using BallastLine.Application.Abstractions.Tasks;
-using BallastLine.Application.Common;
-using BallastLine.Domain.Tasks;
+using BallastLane.Application.Abstractions.Tasks;
+using BallastLane.Application.Common;
+using BallastLane.Domain.Tasks;
 using MediatR;
 
-namespace BallastLine.Application.Tasks.List;
+namespace BallastLane.Application.Tasks.List;
 
 public sealed class ListTasksQueryHandler(ITaskReader tasks)
     : IRequestHandler<ListTasksQuery, PagedResult<TaskDto>>

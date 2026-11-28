@@ -1,9 +1,9 @@
-using BallastLine.Application.Abstractions.Security;
-using BallastLine.Application.Abstractions.Users;
-using BallastLine.Domain.Users;
+using BallastLane.Application.Abstractions.Security;
+using BallastLane.Application.Abstractions.Users;
+using BallastLane.Domain.Users;
 using MediatR;
 
-namespace BallastLine.Application.Users.Login;
+namespace BallastLane.Application.Users.Login;
 
 public sealed class LoginQueryHandler(
     IUserCredentialsReader users,

@@ -1,7 +1,7 @@
-using BallastLine.Domain.Tasks;
+using BallastLane.Domain.Tasks;
 using Bogus;
 
-namespace BallastLine.UnitTests.Domain;
+namespace BallastLane.UnitTests.Domain;
 
 public class TaskItemTests
 {

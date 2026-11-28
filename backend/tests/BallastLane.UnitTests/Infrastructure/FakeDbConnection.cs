@@ -2,7 +2,7 @@ using System.Data;
 using System.Data.Common;
 using System.Diagnostics.CodeAnalysis;
 
-namespace BallastLine.UnitTests.Infrastructure;
+namespace BallastLane.UnitTests.Infrastructure;
 
 /// <summary>An already open connection that answers every scalar query with 1, or fails with a given error.</summary>
 internal sealed class FakeDbConnection(Exception? queryFailure = null) : DbConnection

@@ -1,6 +1,6 @@
 using System.Text.RegularExpressions;
 
-namespace BallastLine.Application.Users;
+namespace BallastLane.Application.Users;
 
 /// <summary>The limits of the account fields. The frontend applies the same rules.</summary>
 internal static partial class UserInputRules

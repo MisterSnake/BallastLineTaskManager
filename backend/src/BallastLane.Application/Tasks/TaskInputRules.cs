@@ -1,6 +1,6 @@
 using FluentValidation;
 
-namespace BallastLine.Application.Tasks;
+namespace BallastLane.Application.Tasks;
 
 /// <summary>The shape rules of a task, shared by create and update. The frontend applies the same rules.</summary>
 internal static class TaskInputRules

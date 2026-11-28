@@ -1,7 +1,7 @@
-using BallastLine.Application.Abstractions.Users;
+using BallastLane.Application.Abstractions.Users;
 using MediatR;
 
-namespace BallastLine.Application.Users.GetCurrent;
+namespace BallastLane.Application.Users.GetCurrent;
 
 /// <summary>Reads the user a token identifies. The result is <c>null</c> when that account no longer exists.</summary>
 public sealed record GetCurrentUserQuery(Guid UserId) : IRequest<UserSummary?>;

@@ -1,9 +1,9 @@
-using BallastLine.Application.Abstractions.Tasks;
+using BallastLane.Application.Abstractions.Tasks;
 using FluentValidation;
 using FluentValidation.Results;
 using MediatR;
 
-namespace BallastLine.Application.Tasks.Update;
+namespace BallastLane.Application.Tasks.Update;
 
 public sealed class UpdateTaskCommandHandler(ITaskRepository tasks, TimeProvider timeProvider)
     : IRequestHandler<UpdateTaskCommand, TaskDto>

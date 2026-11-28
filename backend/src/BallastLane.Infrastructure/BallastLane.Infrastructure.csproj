@@ -1,7 +1,7 @@
 <Project Sdk="Microsoft.NET.Sdk">
 
   <ItemGroup>
-    <ProjectReference Include="..\BallastLine.Application\BallastLine.Application.csproj" />
+    <ProjectReference Include="..\BallastLane.Application\BallastLane.Application.csproj" />
   </ItemGroup>
 
   <ItemGroup>

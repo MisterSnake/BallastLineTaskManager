@@ -1,13 +1,13 @@
-using BallastLine.Application.Abstractions.Tasks;
-using BallastLine.Application.Common;
-using BallastLine.Application.Tasks;
-using BallastLine.Application.Tasks.Delete;
-using BallastLine.Application.Tasks.GetById;
-using BallastLine.Application.Tasks.List;
-using BallastLine.Domain.Tasks;
+using BallastLane.Application.Abstractions.Tasks;
+using BallastLane.Application.Common;
+using BallastLane.Application.Tasks;
+using BallastLane.Application.Tasks.Delete;
+using BallastLane.Application.Tasks.GetById;
+using BallastLane.Application.Tasks.List;
+using BallastLane.Domain.Tasks;
 using NSubstitute;
 
-namespace BallastLine.UnitTests.Application.Tasks;
+namespace BallastLane.UnitTests.Application.Tasks;
 
 public class DeleteAndReadTaskHandlerTests
 {

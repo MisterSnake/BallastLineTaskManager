@@ -3,7 +3,7 @@ using Microsoft.EntityFrameworkCore.Migrations;
 
 #nullable disable
 
-namespace BallastLine.Infrastructure.Persistence.Migrations;
+namespace BallastLane.Infrastructure.Persistence.Migrations;
 
 /// <inheritdoc />
 public partial class _20261128211330_AddTasks : Migration

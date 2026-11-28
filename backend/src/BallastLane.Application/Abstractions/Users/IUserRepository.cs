@@ -1,6 +1,6 @@
-using BallastLine.Domain.Users;
+using BallastLane.Domain.Users;
 
-namespace BallastLine.Application.Abstractions.Users;
+namespace BallastLane.Application.Abstractions.Users;
 
 /// <summary>The write side of account storage.</summary>
 public interface IUserRepository

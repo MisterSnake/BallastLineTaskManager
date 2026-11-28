@@ -1,11 +1,11 @@
-using BallastLine.Application.Abstractions.Tasks;
-using BallastLine.Application.Tasks;
-using BallastLine.Domain.Tasks;
-using BallastLine.Infrastructure.Persistence.Configurations;
+using BallastLane.Application.Abstractions.Tasks;
+using BallastLane.Application.Tasks;
+using BallastLane.Domain.Tasks;
+using BallastLane.Infrastructure.Persistence.Configurations;
 using Microsoft.EntityFrameworkCore;
 using Npgsql;
 
-namespace BallastLine.Infrastructure.Persistence.Tasks;
+namespace BallastLane.Infrastructure.Persistence.Tasks;
 
 internal sealed class TaskRepository(AppDbContext context) : ITaskRepository
 {
