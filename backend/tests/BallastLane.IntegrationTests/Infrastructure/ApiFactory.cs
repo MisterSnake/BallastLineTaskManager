@@ -30,8 +30,6 @@ public sealed class ApiFactory(
         builder.UseSetting("ConnectionStrings:Default", connectionString);
         builder.UseSetting("PasswordHashing:Pepper", Pepper);
         builder.UseSetting("Jwt:SigningKey", SigningKey);
-        // Tests create the accounts they need. The seeding tests turn it back on.
-        builder.UseSetting("Seed:DemoUser:Enabled", "false");
         builder.UseSetting(
             "RateLimiting:Auth:PermitLimit", authPermitLimit.ToString(CultureInfo.InvariantCulture));
         builder.ConfigureTestServices(services => services.AddTestEndpoints(Recorder));

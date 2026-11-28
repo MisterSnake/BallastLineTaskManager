@@ -1,6 +1,6 @@
 namespace BallastLane.Application.Abstractions.Security;
 
-/// <summary>The single password hashing mechanism, used to register, log in and seed accounts.</summary>
+/// <summary>The single password hashing mechanism, used to register and log in accounts.</summary>
 public interface IPasswordHasher
 {
     /// <summary>

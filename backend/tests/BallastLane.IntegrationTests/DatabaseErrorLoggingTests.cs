@@ -1,7 +1,6 @@
 using System.Net;
 using BallastLane.IntegrationTests.Infrastructure;
 using Dapper;
-using Microsoft.AspNetCore.Hosting;
 using Microsoft.AspNetCore.Mvc.Testing;
 using Microsoft.AspNetCore.TestHost;
 using Microsoft.Extensions.DependencyInjection;
@@ -28,23 +27,6 @@ public class DatabaseErrorLoggingTests(PostgresContainerFixture postgres)
         var duplicate = await client.RegisterAsync(email, "Ana", TestData.Password());
 
         duplicate.StatusCode.ShouldBe(HttpStatusCode.Accepted);
-        logs.Entries.ShouldContain(entry => entry.Message.Contains("existing account"));
-        Errors(logs).ShouldBeEmpty();
-    }
-
-    // What every restart does once the demo account exists.
-    [Fact]
-    public async Task Seeding_an_existing_demo_user_logs_no_error()
-    {
-        var email = TestData.UniqueEmail();
-        await using var baseFactory = new ApiFactory(postgres.ConnectionString);
-        await using var first = Seeding(baseFactory, email, new RecordingLoggerProvider());
-        using var firstClient = first.CreateClient();
-        var logs = new RecordingLoggerProvider();
-
-        await using var restarted = Seeding(baseFactory, email, logs);
-        using var client = restarted.CreateClient();
-
         logs.Entries.ShouldContain(entry => entry.Message.Contains("existing account"));
         Errors(logs).ShouldBeEmpty();
     }
@@ -80,10 +62,4 @@ public class DatabaseErrorLoggingTests(PostgresContainerFixture postgres)
         WebApplicationFactory<Program> factory, RecordingLoggerProvider logs) =>
         factory.WithWebHostBuilder(builder => builder.ConfigureTestServices(
             services => services.AddSingleton<ILoggerProvider>(logs)));
-
-    private static WebApplicationFactory<Program> Seeding(
-        WebApplicationFactory<Program> factory, string email, RecordingLoggerProvider logs) =>
-        WithLogs(factory, logs).WithWebHostBuilder(builder => builder
-            .UseSetting("Seed:DemoUser:Enabled", "true")
-            .UseSetting("Seed:DemoUser:Email", email));
 }

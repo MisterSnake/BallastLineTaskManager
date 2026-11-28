@@ -69,22 +69,8 @@ npm ci
 npm start
 ```
 
-**5. Open <http://localhost:4200>** and sign in with the [demo account](#demo-account). The home view shows
-**Backend: Available** and **Database: Available**.
-
-## Demo account
-
-| Email                      | Password             |
-|----------------------------|----------------------|
-| `demo@ballastlane.example` | `BallastLane-Demo-1` |
-
-The API creates this account when it starts, through the same validation and hashing as any registration. Seeding is
-idempotent: an existing account is never duplicated or overwritten. It is controlled by the `Seed:DemoUser` settings
-(`Enabled`, `Email`, `DisplayName`, `Password`). It is **enabled** in `appsettings.Development.json` and
-**disabled** everywhere else. To turn it off locally, set `Seed__DemoUser__Enabled=false`.
-
-Seeding needs the database schema. If the migrations were not applied, the API logs an error that says so and starts
-without the account; apply them and restart the API.
+**5. Open <http://localhost:4200>**, choose **Sign up** and create an account, then log in with it. The home view
+shows **Backend: Available** and **Database: Available**.
 
 ### Stopping
 
@@ -122,7 +108,7 @@ After pulling new changes, repeat steps 2 to 4 so that new packages and migratio
 | The API fails to start with `Unable to configure HTTPS endpoint` | There is no development certificate. Run `dotnet dev-certs https --trust`. |
 | The browser or `curl` rejects the certificate of `https://localhost:7080` | Run `dotnet dev-certs https --trust`, then restart the browser. |
 | The API fails to start and names `Jwt:SigningKey` or `PasswordHashing:Pepper` | A required [secret](#configuration-and-secrets) is missing, too short, or is a committed development value outside Development. |
-| The demo account cannot sign in | Check the API log for a seeding error. The account is not updated once it exists, so if you changed the [pepper](#configuration-and-secrets) or its password, recreate the database with `docker compose down -v` and repeat steps 2 and 3. |
+| An existing account can no longer log in | If you changed the [pepper](#configuration-and-secrets), restore the previous one. Otherwise, you can start over: `docker compose down -v` **deletes all local data**. Then repeat steps 2 and 3 and sign up again. |
 | An auth request returns **429** | The [rate limit](#authentication-api) was reached. Wait for the time in the `Retry-After` header. |
 | The home view shows **Database: Unavailable** | Run `docker compose up -d --wait`, then reload the page. The API log shows the cause. |
 | `dotnet` reports that a compatible SDK was not found | Install the .NET 11 SDK; `backend/global.json` requires it. |
@@ -183,7 +169,7 @@ changes and follow these steps from the repository root:
 3. Repeat steps 2 to 4 of the [Quick start](#quick-start).
 4. If you used your own [user secrets](#configuration-and-secrets), set them again: the API now reads them under a new
    `UserSecretsId`.
-5. Sign in again in the browser. The demo account is now the one in [Demo account](#demo-account).
+5. Sign up again in the browser, then log in. Removing the old database also removed its accounts.
 
 ## Repository layout
 
@@ -225,6 +211,11 @@ docker compose down           # stop it (data is kept; add -v to delete it)
 PostgreSQL listens on `localhost:5432`. The credentials in `docker-compose.yml` and
 `appsettings.Development.json` are for local development only. Override the API connection string with the
 `ConnectionStrings__Default` environment variable.
+
+> Earlier versions seeded a demo account, `demo@ballastlane.example`. A demo account that was already created is not
+> removed, and its password is public, so remove it from any database where that matters. Recreating a local database
+> (`docker compose down -v`, then step 2 of the [Quick start](#quick-start)) removes the demo account but **deletes
+> all of the database's data**.
 
 ## Backend
 
@@ -377,12 +368,15 @@ A task:
 
 ### Example
 
-With the API running and the [demo account](#demo-account) seeded. Replace the due date with today or a later date.
+With the API running. The commands register an example account and log in with it. You can run them again:
+registering an existing email changes nothing. Replace the due date with today or a later date.
 
 bash or zsh (needs [jq](https://jqlang.org/)):
 
 ```sh
-TOKEN=$(curl -s https://localhost:7080/api/auth/login -H "Content-Type: application/json"   -d '{"email":"demo@ballastlane.example","password":"BallastLane-Demo-1"}' | jq -r .accessToken)
+curl -i https://localhost:7080/api/auth/register -H "Content-Type: application/json"   -d '{"email":"ana@example.com","displayName":"Ana","password":"example-password"}'
+
+TOKEN=$(curl -s https://localhost:7080/api/auth/login -H "Content-Type: application/json"   -d '{"email":"ana@example.com","password":"example-password"}' | jq -r .accessToken)
 
 curl -i https://localhost:7080/api/tasks -H "Authorization: Bearer $TOKEN"   -H "Content-Type: application/json" -d '{"title":"Buy milk","dueDate":"2027-01-15"}'
 
@@ -392,8 +386,11 @@ curl "https://localhost:7080/api/tasks?page=1&pageSize=20&status=Todo" -H "Autho
 PowerShell:
 
 ```powershell
+Invoke-RestMethod https://localhost:7080/api/auth/register -Method Post -ContentType application/json `
+  -Body '{"email":"ana@example.com","displayName":"Ana","password":"example-password"}'
+
 $login = Invoke-RestMethod https://localhost:7080/api/auth/login -Method Post -ContentType application/json `
-  -Body '{"email":"demo@ballastlane.example","password":"BallastLane-Demo-1"}'
+  -Body '{"email":"ana@example.com","password":"example-password"}'
 $headers = @{ Authorization = "Bearer $($login.accessToken)" }
 
 Invoke-RestMethod https://localhost:7080/api/tasks -Method Post -Headers $headers -ContentType application/json `
@@ -411,7 +408,7 @@ Invoke-RestMethod "https://localhost:7080/api/tasks?page=1&pageSize=20&status=To
 | `PasswordHashing__Pepper`      | Yes | At least 32 random bytes, base64 encoded. Mixed into every password hash. |
 | `Jwt__Issuer`, `Jwt__Audience` | Set in `appsettings.json` | Names written into tokens and checked when they are read. |
 
-**The signing key, pepper, demo password and database credentials committed in `appsettings.Development.json` and
+**The signing key, pepper and database credentials committed in `appsettings.Development.json` and
 `docker-compose.yml` are for local development only.** They are public. They let a fresh clone run without any
 setup, and outside the Development environment the API refuses to start with the committed signing key or pepper.
 It also refuses to start if either one is missing or too short.
@@ -436,8 +433,7 @@ dotnet user-secrets set "PasswordHashing:Pepper" "<value>" --project src/Ballast
 dotnet user-secrets list --project src/BallastLane.Api
 ```
 
-A new pepper does not match the demo account if it was already seeded; recreate the database as described in
-[Troubleshooting](#troubleshooting). To return to the committed values:
+Accounts created with the previous pepper cannot log in with the new one. To return to the committed values:
 
 ```sh
 dotnet user-secrets clear --project src/BallastLane.Api
@@ -536,9 +532,9 @@ The UI is built with [Angular Material](https://material.angular.dev/) (Material
 
 - Every page except login and sign-up needs a session. Opening one without it shows the login page, which returns
   you to the page you asked for.
-- **Log in** with the [demo account](#demo-account), or **sign up** first. After signing up you return to the login
-  page with your email filled in. The message is deliberately neutral ("if the account could be created"), because
-  the API does not say whether the email already had an account.
+- **Log in** with your account, or **sign up** first. After signing up you return to the login page with your email
+  filled in. The message is deliberately neutral ("if the account could be created"), because the API does not say
+  whether the email already had an account.
 - The toolbar shows your name and **Log out**. On screens up to 600px wide, they are in the account menu.
 
 ### Session behavior

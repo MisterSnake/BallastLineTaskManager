@@ -35,8 +35,8 @@ public static class DependencyInjection
         services.AddDbContext<AppDbContext>((provider, options) => options
             .UseNpgsql(provider.GetRequiredService<NpgsqlDataSource>())
             // EF Core logs a failed write as an error before the caller can handle it, which would report every
-            // registration of an existing email, and every restart that finds the demo user, as a failure. A
-            // failure that nothing handles is still logged as an error by whoever catches the exception.
+            // registration of an existing email as a failure. A failure that nothing handles is still logged as
+            // an error by whoever catches the exception.
             .ConfigureWarnings(warnings => warnings.Log(
                 (RelationalEventId.CommandError, LogLevel.Debug),
                 (CoreEventId.SaveChangesFailed, LogLevel.Debug))));

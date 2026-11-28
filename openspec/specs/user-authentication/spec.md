@@ -103,18 +103,3 @@ The API SHALL redirect HTTP requests to HTTPS and SHALL send HSTS headers outsid
 #### Scenario: HSTS outside Development
 - **WHEN** the API runs outside the Development environment and answers an HTTPS request
 - **THEN** the response includes a `Strict-Transport-Security` header
-
-### Requirement: Demo user is seeded
-At startup the system SHALL ensure that a documented demo account exists, created through the same validation and hashing as normal registration. Seeding SHALL be idempotent and SHALL NOT overwrite an existing account. Seeding SHALL be controlled by configuration.
-
-#### Scenario: Demo user available
-- **WHEN** the API starts with seeding enabled on an empty database
-- **THEN** a client can log in with the demo credentials documented in the README
-
-#### Scenario: Seeding is idempotent
-- **WHEN** the API restarts with seeding enabled and the demo account already exists
-- **THEN** no duplicate account is created and the existing account is unchanged
-
-#### Scenario: Seeded password is hashed
-- **WHEN** the demo account has been seeded
-- **THEN** its stored credential is an Argon2id hash in the same format as registered accounts
