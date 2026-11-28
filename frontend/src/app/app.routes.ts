@@ -2,7 +2,6 @@ import { Routes } from '@angular/router';
 import { authGuard, guestGuard } from './core/auth/auth.guards';
 import { LoginComponent } from './features/auth/login.component';
 import { RegisterComponent } from './features/auth/register.component';
-import { HomeComponent } from './features/home/home.component';
 
 export const routes: Routes = [
   { path: 'login', component: LoginComponent, canMatch: [guestGuard] },
@@ -12,7 +11,11 @@ export const routes: Routes = [
     path: '',
     canMatch: [authGuard],
     children: [
-      { path: '', component: HomeComponent },
+      { path: '', pathMatch: 'full', redirectTo: 'tasks' },
+      {
+        path: 'status',
+        loadComponent: () => import('./features/status/status.component').then((m) => m.StatusComponent),
+      },
       {
         path: 'tasks',
         loadComponent: () => import('./features/tasks/task-list.component').then((m) => m.TaskListComponent),

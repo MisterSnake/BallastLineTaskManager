@@ -7,9 +7,9 @@ import { routes } from '../../app.routes';
 import { AuthStore } from '../../core/auth/auth-store';
 import { ErrorStore } from '../../core/errors/error-store';
 import { problemDetailsInterceptor } from '../../core/http/problem-details.interceptor';
-import { HomeComponent } from './home.component';
+import { StatusComponent } from './status.component';
 
-describe('HomeComponent', () => {
+describe('StatusComponent', () => {
   let backend: HttpTestingController;
 
   beforeEach(() => {
@@ -25,14 +25,14 @@ describe('HomeComponent', () => {
 
   afterEach(() => backend.verify());
 
-  async function createView(): Promise<ComponentFixture<HomeComponent>> {
-    const fixture = TestBed.createComponent(HomeComponent);
+  async function createView(): Promise<ComponentFixture<StatusComponent>> {
+    const fixture = TestBed.createComponent(StatusComponent);
     fixture.detectChanges();
     TestBed.tick();
     return fixture;
   }
 
-  function textOf(fixture: ComponentFixture<HomeComponent>, selector: string): string | undefined {
+  function textOf(fixture: ComponentFixture<StatusComponent>, selector: string): string | undefined {
     return (fixture.nativeElement as HTMLElement).querySelector(selector)?.textContent?.trim();
   }
 
@@ -80,7 +80,7 @@ describe('HomeComponent', () => {
     expect(TestBed.inject(ErrorStore).error()).toBeNull();
   });
 
-  it('is the default route', async () => {
+  it('is shown to a signed-in user who opens /status', async () => {
     TestBed.inject(AuthStore).start({
       accessToken: 'token',
       expiresAt: new Date(Date.now() + 3_600_000).toISOString(),
@@ -88,10 +88,10 @@ describe('HomeComponent', () => {
     });
     const harness = await RouterTestingHarness.create();
 
-    const component = await harness.navigateByUrl('/', HomeComponent);
+    const component = await harness.navigateByUrl('/status', StatusComponent);
     TestBed.tick();
 
-    expect(component).toBeInstanceOf(HomeComponent);
+    expect(component).toBeInstanceOf(StatusComponent);
     backend.expectOne('/health').flush(report('Healthy'));
   });
 });

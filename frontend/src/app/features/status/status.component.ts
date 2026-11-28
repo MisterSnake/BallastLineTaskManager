@@ -16,9 +16,9 @@ const AVAILABILITY: Record<Exclude<HealthState, 'loading'>, Availability> = {
 };
 
 @Component({
-  selector: 'app-home',
+  selector: 'app-status',
   imports: [MatCardModule, MatProgressBarModule],
-  styleUrl: './home.component.scss',
+  styleUrl: './status.component.scss',
   template: `
     <mat-card appearance="outlined" class="health" role="region" aria-labelledby="health-heading">
       <h2 id="health-heading">System status</h2>
@@ -43,7 +43,7 @@ const AVAILABILITY: Record<Exclude<HealthState, 'loading'>, Availability> = {
     </mat-card>
   `,
 })
-export class HomeComponent {
+export class StatusComponent {
   private readonly health = inject(HealthService).checkHealth();
 
   protected readonly availability = computed(() => {

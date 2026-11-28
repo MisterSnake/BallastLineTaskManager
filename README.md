@@ -69,8 +69,9 @@ npm ci
 npm start
 ```
 
-**5. Open <http://localhost:4200>**, choose **Sign up** and create an account, then log in with it. The home view
-shows **Backend: Available** and **Database: Available**.
+**5. Open <http://localhost:4200>**, choose **Sign up** and create an account, then log in with it. The task list
+opens. To check the setup, open <http://localhost:4200/status> in the same tab: it shows **Backend: Available** and
+**Database: Available**.
 
 ### Stopping
 
@@ -104,13 +105,13 @@ After pulling new changes, repeat steps 2 to 4 so that new packages and migratio
 | Problem | Solution |
 |---------|----------|
 | `failed to connect to the docker API` | Docker is not running. Start Docker Desktop, wait until it is ready and retry. |
-| The home view shows **Backend: Unreachable** | The API is not running. Complete step 3, then reload the page. |
+| The status view (`/status`) shows **Backend: Unreachable** | The API is not running. Complete step 3, then reload the page. |
 | The API fails to start with `Unable to configure HTTPS endpoint` | There is no development certificate. Run `dotnet dev-certs https --trust`. |
 | The browser or `curl` rejects the certificate of `https://localhost:7080` | Run `dotnet dev-certs https --trust`, then restart the browser. |
 | The API fails to start and names `Jwt:SigningKey` or `PasswordHashing:Pepper` | A required [secret](#configuration-and-secrets) is missing, too short, or is a committed development value outside Development. |
 | An existing account can no longer log in | If you changed the [pepper](#configuration-and-secrets), restore the previous one. Otherwise, you can start over: `docker compose down -v` **deletes all local data**. Then repeat steps 2 and 3 and sign up again. |
 | An auth request returns **429** | The [rate limit](#authentication-api) was reached. Wait for the time in the `Retry-After` header. |
-| The home view shows **Database: Unavailable** | Run `docker compose up -d --wait`, then reload the page. The API log shows the cause. |
+| The status view (`/status`) shows **Database: Unavailable** | Run `docker compose up -d --wait`, then reload the page. The API log shows the cause. |
 | `dotnet` reports that a compatible SDK was not found | Install the .NET 11 SDK; `backend/global.json` requires it. |
 | `dotnet ef` or `reportgenerator` is not found, or `dotnet test` fails mentioning VSTest | Run the command from `backend/`, which holds the SDK, test and tool settings. For missing tools, also run `dotnet tool restore`. |
 | `dotnet ef` reports a missing `project.assets.json` or a failed build | Run `dotnet restore BallastLane.slnx`, then retry. |
@@ -550,13 +551,16 @@ The UI is built with [Angular Material](https://material.angular.dev/) (Material
 
 ### Tasks
 
-Signed-in users open **Tasks** in the toolbar (in the account menu on screens up to 600px wide).
+The task list is the start page: after signing in, and from `/` or an unknown URL, you are taken to `/tasks`. You can
+also open it from the application name or **Tasks** in the toolbar (**Tasks** is in the account menu on screens up to
+600px wide).
 
 | URL | Page |
 |-----|------|
 | `/tasks` | The task list: a table, or cards on screens up to 600px wide. |
 | `/tasks/new` | Create a task. |
 | `/tasks/{id}` | Edit or delete a task. |
+| `/status` | Backend and database health. Nothing in the app links to it. |
 
 The list keeps its state in these query parameters, so reloading or sharing the URL shows the same page. A missing or
 invalid value falls back to the default.
