@@ -1,0 +1,24 @@
+name: ballastline
+
+services:
+  postgres:
+    # Keep this tag in sync with the Testcontainers image used by the integration tests.
+    image: postgres:19-alpine
+    environment:
+      # Local development credentials only; not secrets.
+      POSTGRES_DB: ballastline
+      POSTGRES_USER: ballastline
+      POSTGRES_PASSWORD: ballastline_local
+    ports:
+      - "127.0.0.1:5432:5432"
+    volumes:
+      # PostgreSQL 18+ images expect the volume at /var/lib/postgresql.
+      - postgres-data:/var/lib/postgresql
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ballastline -d ballastline"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+volumes:
+  postgres-data:

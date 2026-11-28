@@ -7,10 +7,10 @@ Defines one error contract for the whole API: every error response is an RFC 945
 ## ADDED Requirements
 
 ### Requirement: Error responses use ProblemDetails
-Every API response with a 4xx or 5xx status SHALL have content type `application/problem+json` and a body with at least `type`, `title` and `status`, where `status` matches the HTTP status code.
+Every API response with a 4xx or 5xx status SHALL have content type `application/problem+json` and a body with at least `type`, `title` and `status`, where `status` matches the HTTP status code. The only exception is the 503 health report that `GET /health` returns when a dependency is unavailable: it is a status report whose format is defined by the `service-health` capability.
 
 #### Scenario: Error response shape
-- **WHEN** any API request results in a 4xx or 5xx response
+- **WHEN** any API request results in a 4xx or 5xx response, other than the `GET /health` unhealthy report
 - **THEN** the `Content-Type` header is `application/problem+json`
 - **AND** the body contains `type`, `title` and `status`
 - **AND** the body's `status` equals the HTTP status code

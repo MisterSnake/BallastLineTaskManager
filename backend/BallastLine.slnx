@@ -1,0 +1,12 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/BallastLine.Api/BallastLine.Api.csproj" />
+    <Project Path="src/BallastLine.Application/BallastLine.Application.csproj" />
+    <Project Path="src/BallastLine.Domain/BallastLine.Domain.csproj" />
+    <Project Path="src/BallastLine.Infrastructure/BallastLine.Infrastructure.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/BallastLine.IntegrationTests/BallastLine.IntegrationTests.csproj" />
+    <Project Path="tests/BallastLine.UnitTests/BallastLine.UnitTests.csproj" />
+  </Folder>
+</Solution>

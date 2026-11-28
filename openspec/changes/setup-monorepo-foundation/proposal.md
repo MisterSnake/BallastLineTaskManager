@@ -8,7 +8,7 @@ The repository has no application code yet. Every later feature depends on the s
 
 **Affected applications: both backend and frontend.**
 
-- Create the monorepo layout: `backend/` (.NET 11) and `frontend/` (Angular 22), with root-level tooling files (`global.json`, `Directory.Build.props`, `Directory.Packages.props`, `.slnx` solution, `.editorconfig`, `.gitignore`, `docker-compose.yml`).
+- Create the monorepo layout: `backend/` (.NET 11) and `frontend/` (Angular 22), with the .NET tooling files in `backend/` (`global.json`, `Directory.Build.props`, `Directory.Packages.props`, `.slnx` solution) and repository-wide files at the root (`.editorconfig`, `.gitignore`, `docker-compose.yml`).
 - Create the backend Clean Architecture projects: `Domain`, `Application`, `Infrastructure` and `Api`, with references that only point inward, plus a unit test project and an integration test project.
 - Wire up the cross-cutting backend pieces:
   - MediatR, with a FluentValidation pipeline behavior.
@@ -17,7 +17,7 @@ The repository has no application code yet. Every later feature depends on the s
   - A global exception handler that returns ProblemDetails (RFC 9457).
 - Add a `/health` endpoint that reports the status of the API and the PostgreSQL connection, covered by unit and integration tests.
 - Add integration test infrastructure: a `WebApplicationFactory` that runs against a PostgreSQL Testcontainer and applies migrations.
-- Add a single root-level script that runs both unit and integration tests and merges their coverage into one report.
+- Add a single script in `backend/` that runs both unit and integration tests and merges their coverage into one report.
 - Create the Angular app: standalone components, zoneless change detection, signals, strict TypeScript, Vitest, and a dev-server proxy to the API.
 - Add frontend ProblemDetails handling: an HTTP interceptor that turns error responses into a typed error model, plus a signal-based error state and a minimal display in the app shell.
 - Add a minimal home view that calls `/health` and shows the result, which proves the whole frontend-to-database path works.
@@ -45,7 +45,7 @@ None (there are no existing specs).
 
 ## Impact
 
-- **New code:** all of `backend/` and `frontend/`, plus root tooling files and `README.md`.
+- **New code:** all of `backend/` and `frontend/`, plus root repository files and `README.md`.
 - **New API surface:** `GET /health`, and ProblemDetails as the error contract for every endpoint.
 - **Database:** PostgreSQL. Schema is created only by EF Core migrations. The initial migration sets up the migrations history and contains no business tables.
 - **Dependencies (backend):**

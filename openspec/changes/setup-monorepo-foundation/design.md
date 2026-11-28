@@ -24,14 +24,14 @@ Requirements are defined in `specs/service-health`, `specs/api-error-responses` 
 ```
 /
 +-- README.md, .editorconfig, .gitignore, .gitattributes
-+-- global.json                     # SDK 11.0.100, rollForward: latestFeature
-+-- Directory.Build.props           # net11.0, Nullable, ImplicitUsings, TreatWarningsAsErrors
-+-- Directory.Packages.props        # Central Package Management
-+-- .config/dotnet-tools.json       # dotnet-ef, dotnet-reportgenerator-globaltool
-+-- BallastLine.slnx
 +-- docker-compose.yml              # postgres
-+-- coverage.ps1 / coverage.sh      # unit + integration -> merged report
 +-- backend/
+|   +-- global.json                 # SDK 11.0.100, rollForward: latestFeature
+|   +-- Directory.Build.props       # net11.0, Nullable, ImplicitUsings, TreatWarningsAsErrors
+|   +-- Directory.Packages.props    # Central Package Management
+|   +-- .config/dotnet-tools.json   # dotnet-ef, dotnet-reportgenerator-globaltool
+|   +-- BallastLine.slnx
+|   +-- coverage.ps1 / coverage.sh  # unit + integration -> merged report
 |   +-- src/
 |   |   +-- BallastLine.Domain/
 |   |   +-- BallastLine.Application/
@@ -43,6 +43,7 @@ Requirements are defined in `specs/service-health`, `specs/api-error-responses` 
 +-- frontend/                       # Angular CLI workspace
 ```
 
+- **Self-contained applications:** everything that only the backend uses lives in `backend/`, as the frontend's files live in `frontend/`. The root holds only what covers the whole repository, plus the development database. Backend commands run from `backend/`, because `dotnet` resolves `global.json` and the local tool manifest from the current directory upward. Alternative considered: .NET tooling files at the root, so that commands run from there. It was rejected because it mixes backend files with repository-wide ones.
 - **Solution format:** `.slnx` is the default in the .NET 10+ SDK. It's readable and merges cleanly.
 - **Package management:** Central Package Management (`Directory.Packages.props`) keeps every package on one version across all six projects. The alternative, per-project versions, drifts over time.
 - **Tool versions:** a local tool manifest pins `dotnet-ef` and ReportGenerator, so the README commands work after a plain `dotnet tool restore`.
@@ -76,7 +77,7 @@ Requirements are defined in `specs/service-health`, `specs/api-error-responses` 
 ### D4. Migrations
 
 - **Initial migration:** `InitialCreate`, generated from an empty model. It only creates `__EFMigrationsHistory`, but it makes "the schema exists only through migrations" true from the first commit. Migrations live in `Infrastructure/Persistence/Migrations`.
-- **Dev:** migrations are applied explicitly with `dotnet ef database update --project backend/src/BallastLine.Infrastructure --startup-project backend/src/BallastLine.Api`, documented in the README.
+- **Dev:** migrations are applied explicitly with `dotnet ef database update --project src/BallastLine.Infrastructure --startup-project src/BallastLine.Api` (from `backend/`), documented in the README.
 - **Startup:** the API does **not** migrate automatically on startup. Alternative considered: auto-migrate in Development. It was rejected because it hides migration errors and doesn't carry over to production.
 - **Integration tests:** the fixture calls `Database.MigrateAsync()` against the container once per test run, so tests always run against the real migration chain. Tests never call `EnsureCreated`.
 
@@ -85,6 +86,7 @@ Requirements are defined in `specs/service-health`, `specs/api-error-responses` 
 - **Mechanism:** ASP.NET Core Health Checks (`AddHealthChecks()` + `MapHealthChecks("/health")`), with a custom `DatabaseHealthCheck` in Infrastructure that uses `IDbConnectionFactory`, and a custom JSON response writer in Api that outputs `{ status, entries: { database: { status } } }` with no exception data. This satisfies the spec's no-leak rule.
 - **Not MediatR:** health checks are infrastructure plumbing, not a use case. Going through MediatR would add a layer with no benefit and lose the built-in 200/503 status mapping.
 - **Alternative considered:** the `AspNetCore.HealthChecks.NpgSql` package. A custom check is about 15 lines, can be unit-tested with a substituted factory, and exercises our own read path.
+- **Error contract exception:** the 503 unhealthy response keeps the health report format (`application/json`) instead of ProblemDetails. ProblemDetails needs a numeric `status` equal to the HTTP code, while the report's `status` is `Unhealthy`. `api-error-responses` states this as its only exception.
 - **Routes:** `/health` stays at the root. Future business endpoints go under `/api/...`.
 
 ### D6. Error handling pipeline (ProblemDetails)
@@ -118,17 +120,18 @@ Requirements are defined in `specs/service-health`, `specs/api-error-responses` 
 ### D8. Test stack and the combined coverage report
 
 - **Test frameworks:** xUnit v3, Shouldly, NSubstitute, Bogus (unit), plus Testcontainers.PostgreSql and Microsoft.AspNetCore.Mvc.Testing (integration).
-- **Coverage collection:** `coverlet.collector` in both test projects, producing Cobertura XML per project.
+- **Coverage collection:** `coverlet.MTP` in both test projects, producing Cobertura XML per project. This is the fallback from Risks: xUnit v3 4.x runs on Microsoft.Testing.Platform, which the .NET 11 SDK cannot run through VSTest, so `coverlet.collector` does not work. `global.json` selects the Microsoft.Testing.Platform runner.
 - **Merging:** the `coverage.ps1` / `coverage.sh` scripts run:
 
   ```
-  dotnet test BallastLine.slnx --collect:"XPlat Code Coverage" --results-directory ./artifacts/test-results
-  dotnet reportgenerator -reports:"./artifacts/test-results/**/coverage.cobertura.xml"
-                         -targetdir:./artifacts/coverage -reporttypes:"Html;Cobertura;TextSummary"
+  dotnet test --solution BallastLine.slnx --results-directory artifacts/test-results --results-directory-layout per-module
+              --coverlet --coverlet-output-format cobertura --coverlet-include "[BallastLine.*]*" (plus exclusions)
+  dotnet reportgenerator -reports:"artifacts/test-results/**/*cobertura*.xml"
+                         -targetdir:artifacts/coverage -reporttypes:"Html;Cobertura;TextSummary"
   ```
 
   ReportGenerator merges both projects' results into **one** report and prints a text summary. Coverage excludes test projects, generated `Migrations/*` and `Program.cs`'s top-level bootstrap.
-- **Alternative considered:** Microsoft.Testing.Platform's built-in code coverage. Coverlet and ReportGenerator are the most widely documented pair. They can be swapped later without touching tests.
+- **Alternative considered:** Microsoft's own code coverage extension for Microsoft.Testing.Platform. Coverlet and ReportGenerator are the most widely documented pair. They can be swapped later without touching tests.
 - **Frontend coverage:** produced separately by Vitest (`ng test --coverage`). The "combined unit + integration" rule applies to the backend, where both test types exist. The README documents both commands.
 
 ### D9. Frontend architecture
@@ -160,7 +163,7 @@ Requirements are defined in `specs/service-health`, `specs/api-error-responses` 
   - The future auth interceptor will be registered **before** this one in `withInterceptors([...])`.
 - **State:**
   - `ErrorStore` holds a `signal<ApiError | null>`, with `report()` and `dismiss()`. It shows one error at a time; a newer error replaces the current one. Keeping a queue isn't needed yet.
-  - `HomeComponent` builds its view state from Angular's signal-based `httpResource` (with a `computed` mapping to `loading | healthy | unhealthy | unreachable`). There are no RxJS subscriptions in components.
+  - `HealthService` wraps Angular's signal-based `httpResource` and exposes a `computed` state, `loading | healthy | unhealthy | unreachable`, which `HomeComponent` maps to what it shows. Only a 503 means unhealthy; every other failure, including a proxy's 502 when the API is down, means unreachable. There are no RxJS subscriptions in components.
 - **Display:** `ErrorBannerComponent` uses `role="alert"`, shows the title, the detail and trace id when present, and has a dismiss button. It sits at the top of the app shell.
 - **Responsive behavior:** mobile-first CSS with flexbox. Content sits in a centered container (`max-width` ~ 960px, fluid below it), and the banner and health card span the full width on narrow screens. One breakpoint (~600px) adjusts padding and typography. Verified at 375px and 1280px widths.
 - **No UI library yet:** this change renders two small pieces (a banner and a status card) in plain, accessible HTML and CSS. Committing to a library (Angular Material, PrimeNG, Spartan, etc.) now would be a decision made without the requirements that should drive it. The project context requires the first change with real UI to propose and justify one. These two components are expected to be restyled then.
