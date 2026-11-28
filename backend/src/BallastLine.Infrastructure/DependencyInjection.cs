@@ -1,10 +1,13 @@
 using BallastLine.Application.Abstractions.Data;
 using BallastLine.Application.Abstractions.Security;
+using BallastLine.Application.Abstractions.Tasks;
 using BallastLine.Application.Abstractions.Users;
 using BallastLine.Infrastructure.Health;
 using BallastLine.Infrastructure.Persistence;
+using BallastLine.Infrastructure.Persistence.Tasks;
 using BallastLine.Infrastructure.Persistence.Users;
 using BallastLine.Infrastructure.Security;
+using Dapper;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Diagnostics;
 using Microsoft.Extensions.Configuration;
@@ -41,6 +44,11 @@ public static class DependencyInjection
         services.AddSingleton<IDbConnectionFactory, NpgsqlConnectionFactory>();
         services.AddScoped<IUserRepository, UserRepository>();
         services.AddSingleton<IUserCredentialsReader, UserCredentialsReader>();
+        services.AddScoped<ITaskRepository, TaskRepository>();
+        services.AddSingleton<ITaskReader, TaskReader>();
+
+        // Registration is process-wide, and repeating it only replaces the handler.
+        SqlMapper.AddTypeHandler(new DateOnlyTypeHandler());
 
         services.AddHealthChecks().AddCheck<DatabaseHealthCheck>("database");
 

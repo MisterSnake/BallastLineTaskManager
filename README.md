@@ -223,8 +223,15 @@ dotnet ef migrations add MigrationName --project src/BallastLine.Infrastructure 
 |-----------------|--------|
 | `InitialCreate` | Empty starting point. |
 | `AddUsers`      | The `users` table, with a unique index on the normalized email. |
+| `AddTasks`      | The `tasks` table, owned by `users` with cascade delete. It only adds a table, so existing data is kept. |
 
-To undo `AddUsers`, which **drops the `users` table and every account**:
+To undo `AddTasks`, which **drops the `tasks` table and every task**:
+
+```sh
+dotnet ef database update AddUsers --project src/BallastLine.Infrastructure --startup-project src/BallastLine.Api
+```
+
+To undo `AddTasks` and `AddUsers`, which **also drops the `users` table and every account**:
 
 ```sh
 dotnet ef database update InitialCreate --project src/BallastLine.Infrastructure --startup-project src/BallastLine.Api
@@ -288,6 +295,80 @@ anonymous. The anonymous endpoints are `GET /health`, `register` and `login`. Re
 - **Rate limit:** the `/api/auth` endpoints share one limit of 10 requests per 60 seconds per client IP, set with
   `RateLimiting:Auth:PermitLimit` and `RateLimiting:Auth:WindowSeconds`. Counts are kept in memory, so each API
   instance counts on its own.
+
+## Tasks API
+
+Every task endpoint needs an access token (see [Authentication API](#authentication-api)). A task belongs to the
+user whose token created it; the owner cannot be set or changed by a request. **Another user's task answers 404**,
+exactly like a task that does not exist, so task ids are not revealed.
+
+| Endpoint | Request | Success | Errors |
+|----------|---------|---------|--------|
+| `POST /api/tasks` | `title`, `description?`, `status?`, `dueDate` | **201**, the task, and its URL in `Location` | 400, 401, 413 |
+| `GET /api/tasks` | Query: `page?`, `pageSize?`, `status?` | **200** `{ items, page, pageSize, totalCount }` | 400, 401 |
+| `GET /api/tasks/{id}` | | **200**, the task | 401, 404 |
+| `PUT /api/tasks/{id}` | `title`, `description?`, `status`, `dueDate` | **200**, the task | 400, 401, 404, 413 |
+| `DELETE /api/tasks/{id}` | | **204**, empty body | 401, 404 |
+
+| Status | Meaning |
+|--------|---------|
+| 400 | The body is not valid JSON, has an unknown status or an invalid date, or a field or query value is invalid; for the latter, `errors` lists the messages by field. |
+| 401 | The token is missing, invalid or expired, or, when creating, its account no longer exists. |
+| 404 | The caller has no task with this id. |
+| 413 | The request body is over 16 KB. |
+
+A task:
+
+```json
+{
+  "id": "019a0c5e-8f6a-7c3e-9b1d-2f4a6c8e0b12",
+  "title": "Buy milk",
+  "description": null,
+  "status": "Todo",
+  "dueDate": "2027-01-15",
+  "createdAt": "2026-11-28T09:00:00+00:00",
+  "updatedAt": "2026-11-28T09:00:00+00:00"
+}
+```
+
+- **Fields:** `title` is required, 1 to 200 characters after trimming. `description` is optional, at most 2000
+  characters; a blank one is stored as `null`. `status` is `Todo`, `InProgress` or `Done`; it defaults to `Todo` when
+  creating and is required when updating. `dueDate` is a required date, `YYYY-MM-DD`. `PUT` replaces all four, so an
+  omitted `description` clears it.
+- **Due date rule:** a due date may not be in the past. "Today" is the current **UTC** date, with **one day of
+  leeway**, so that users west of UTC can choose their local today. When updating, the rule applies **only if the due
+  date changes**, so an overdue task can still be edited or marked done.
+- **List:** `page` starts at 1 (default 1) and `pageSize` is 1 to 100 (default 20). `status` optionally filters by one
+  status, written exactly as above, and `totalCount` then counts only the matches. Tasks are ordered by due date, then
+  creation time. The database applies the pagination.
+- **Concurrent updates** to one task are not detected: the last write wins.
+
+### Example
+
+With the API running and the [demo account](#demo-account) seeded. Replace the due date with today or a later date.
+
+bash or zsh (needs [jq](https://jqlang.org/)):
+
+```sh
+TOKEN=$(curl -s https://localhost:7080/api/auth/login -H "Content-Type: application/json"   -d '{"email":"demo@ballastline.example","password":"BallastLine-Demo-1"}' | jq -r .accessToken)
+
+curl -i https://localhost:7080/api/tasks -H "Authorization: Bearer $TOKEN"   -H "Content-Type: application/json" -d '{"title":"Buy milk","dueDate":"2027-01-15"}'
+
+curl "https://localhost:7080/api/tasks?page=1&pageSize=20&status=Todo" -H "Authorization: Bearer $TOKEN"
+```
+
+PowerShell:
+
+```powershell
+$login = Invoke-RestMethod https://localhost:7080/api/auth/login -Method Post -ContentType application/json `
+  -Body '{"email":"demo@ballastline.example","password":"BallastLine-Demo-1"}'
+$headers = @{ Authorization = "Bearer $($login.accessToken)" }
+
+Invoke-RestMethod https://localhost:7080/api/tasks -Method Post -Headers $headers -ContentType application/json `
+  -Body '{"title":"Buy milk","dueDate":"2027-01-15"}'
+
+Invoke-RestMethod "https://localhost:7080/api/tasks?page=1&pageSize=20&status=Todo" -Headers $headers
+```
 
 ## Configuration and secrets
 
@@ -438,6 +519,34 @@ The UI is built with [Angular Material](https://material.angular.dev/) (Material
   it expires.
 - The token is added to calls to the application's own paths, except login and sign-up, and is never sent to other
   origins.
+
+### Tasks
+
+Signed-in users open **Tasks** in the toolbar (in the account menu on screens up to 600px wide).
+
+| URL | Page |
+|-----|------|
+| `/tasks` | The task list: a table, or cards on screens up to 600px wide. |
+| `/tasks/new` | Create a task. |
+| `/tasks/{id}` | Edit or delete a task. |
+
+The list keeps its state in these query parameters, so reloading or sharing the URL shows the same page. A missing or
+invalid value falls back to the default.
+
+| Parameter | Values | Default |
+|-----------|--------|---------|
+| `page` | 1 or more | 1 |
+| `pageSize` | 10, 20 or 50 | 20 |
+| `status` | `Todo`, `InProgress` or `Done` | All statuses |
+
+- The task pages use the Angular Material table, card, paginator, button toggle, chips, form field, input, select,
+  datepicker, dialog, snack bar and progress bar modules.
+- The datepicker uses Angular Material's **native date adapter**, so dates are shown in the `en-US` format
+  (month/day/year).
+- A due date is a calendar day, not a point in time. It is converted to and from `YYYY-MM-DD` with the **local** year,
+  month and day (`features/tasks/task-date.ts`), never through UTC, which would shift the day in many time zones. A
+  task is shown as overdue when it is not done and its due date is before your local today. The datepicker does not
+  offer past days, except the stored date of a task that is already overdue.
 
 ## Dependency notes
 

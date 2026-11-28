@@ -1,5 +1,6 @@
 using System.Text.Json;
 using BallastLine.Api.ErrorHandling;
+using BallastLine.Application.Tasks;
 using BallastLine.Application.Users.Login;
 using Bogus;
 using FluentValidation.Results;
@@ -142,6 +143,57 @@ public sealed class ExceptionHandlerTests : IDisposable
             .TryHandleAsync(context, new InvalidOperationException(), TestContext.Current.CancellationToken);
 
         ReadProblem(context, expectedStatus: 500);
+    }
+
+    [Fact]
+    public async Task Task_not_found_handler_returns_the_same_404_without_an_id()
+    {
+        var (handled, context) = await HandleAsync(
+            new TaskNotFoundExceptionHandler(ProblemDetailsService), new TaskNotFoundException());
+
+        handled.ShouldBeTrue();
+        var body = ReadProblem(context, expectedStatus: 404);
+        body.GetProperty("title").GetString().ShouldBe("Task not found");
+        body.EnumerateObject().Select(property => property.Name)
+            .ShouldBe(["type", "title", "status", "traceId"], ignoreOrder: true);
+    }
+
+    [Fact]
+    public async Task Task_owner_not_found_handler_returns_401()
+    {
+        var (handled, context) = await HandleAsync(
+            new TaskOwnerNotFoundExceptionHandler(ProblemDetailsService), new TaskOwnerNotFoundException());
+
+        handled.ShouldBeTrue();
+        ReadProblem(context, expectedStatus: 401).TryGetProperty("detail", out _).ShouldBeFalse();
+    }
+
+    [Fact]
+    public async Task Task_handlers_ignore_other_exceptions()
+    {
+        var exception = new InvalidOperationException();
+
+        var (notFoundHandled, _) = await HandleAsync(
+            new TaskNotFoundExceptionHandler(ProblemDetailsService), exception);
+        var (ownerHandled, _) = await HandleAsync(
+            new TaskOwnerNotFoundExceptionHandler(ProblemDetailsService), exception);
+
+        notFoundHandled.ShouldBeFalse();
+        ownerHandled.ShouldBeFalse();
+    }
+
+    [Fact]
+    public void Task_handlers_are_registered_before_the_global_handler()
+    {
+        // The descriptors, not the instances: creating the global handler would need a host.
+        var handlers = new ServiceCollection().AddErrorHandling()
+            .Where(service => service.ServiceType == typeof(IExceptionHandler))
+            .Select(service => service.ImplementationType)
+            .ToList();
+
+        handlers.ShouldContain(typeof(TaskNotFoundExceptionHandler));
+        handlers.ShouldContain(typeof(TaskOwnerNotFoundExceptionHandler));
+        handlers[^1].ShouldBe(typeof(GlobalExceptionHandler));
     }
 
     public void Dispose() => _services.Dispose();

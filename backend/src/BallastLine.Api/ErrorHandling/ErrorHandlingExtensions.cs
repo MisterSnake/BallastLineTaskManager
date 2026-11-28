@@ -23,6 +23,8 @@ public static class ErrorHandlingExtensions
         services.AddExceptionHandler<ValidationExceptionHandler>();
         services.AddExceptionHandler<BadHttpRequestExceptionHandler>();
         services.AddExceptionHandler<InvalidCredentialsExceptionHandler>();
+        services.AddExceptionHandler<TaskNotFoundExceptionHandler>();
+        services.AddExceptionHandler<TaskOwnerNotFoundExceptionHandler>();
         services.AddExceptionHandler<GlobalExceptionHandler>();
 
         return services;

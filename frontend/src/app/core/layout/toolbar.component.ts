@@ -11,7 +11,7 @@ import { AuthStore } from '../auth/auth-store';
 
 const COMPACT_QUERY = '(max-width: 600px)';
 
-/** The toolbar of every page, and the place where navigation to future features is added. */
+/** The toolbar of every page, and the place where navigation to features is added. */
 @Component({
   selector: 'app-toolbar',
   imports: [MatButtonModule, MatIconModule, MatMenuModule, MatToolbarModule, RouterLink],

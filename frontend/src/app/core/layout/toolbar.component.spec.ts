@@ -17,7 +17,10 @@ describe('ToolbarComponent', () => {
     observe = vi.fn(() => breakpoint);
     TestBed.configureTestingModule({
       providers: [
-        provideRouter([{ path: 'login', children: [] }]),
+        provideRouter([
+          { path: 'login', children: [] },
+          { path: 'tasks', children: [] },
+        ]),
         { provide: BreakpointObserver, useValue: { observe } },
       ],
     });
@@ -63,11 +66,12 @@ describe('ToolbarComponent', () => {
       expect(menuTrigger()).toBeNull();
     });
 
-    it('shows the display name and only "Log out" to signed-in users', async () => {
+    it('shows "Tasks", the display name and "Log out" to signed-in users', async () => {
       await render({ signedIn: true });
 
       expect(element.textContent).toContain('Ana Pérez');
-      expect(labelsIn(element)).toEqual(['Log out']);
+      expect(labelsIn(element)).toEqual(['Tasks', 'Log out']);
+      expect(action(element, 'tasks').getAttribute('href')).toBe('/tasks');
       expect(element.textContent).not.toContain('Log in');
       expect(element.textContent).not.toContain('Sign up');
     });
@@ -106,13 +110,14 @@ describe('ToolbarComponent', () => {
       expect(labelsIn(await openMenu())).toEqual(['Log in', 'Sign up']);
     });
 
-    it('moves the display name and "Log out" into a menu', async () => {
+    it('moves "Tasks", the display name and "Log out" into a menu', async () => {
       await render({ signedIn: true, compact: true });
 
       expect(labelsIn(element)).toEqual([]);
       const panel = await openMenu();
       expect(panel.textContent).toContain('Ana Pérez');
-      expect(labelsIn(panel)).toEqual(['Log out']);
+      expect(labelsIn(panel)).toEqual(['Tasks', 'Log out']);
+      expect(action(panel, 'tasks').getAttribute('href')).toBe('/tasks');
     });
 
     it('ends the session on "Log out" from the menu', async () => {

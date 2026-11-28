@@ -1,0 +1,36 @@
+// Mobile first: the card fills the width. On wider screens it is centered with a maximum width.
+:host {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding-block: 1rem;
+}
+
+mat-progress-bar,
+mat-card {
+  width: 100%;
+  max-width: 560px;
+}
+
+mat-card {
+  padding: 1rem;
+
+  h2 {
+    margin: 0 0 1rem;
+    font: var(--mat-sys-headline-small);
+  }
+
+  > a {
+    align-self: flex-start;
+  }
+}
+
+@media (min-width: 601px) {
+  :host {
+    padding-block-start: 2rem;
+  }
+
+  mat-card {
+    padding: 2rem;
+  }
+}

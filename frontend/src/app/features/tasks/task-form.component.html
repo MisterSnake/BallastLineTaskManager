@@ -1,0 +1,81 @@
+<form [formGroup]="form" (ngSubmit)="submit()" novalidate>
+  <mat-form-field appearance="outline">
+    <mat-label>Title</mat-label>
+    <input matInput type="text" formControlName="title" autocomplete="off" required />
+    @if (form.controls.title.errors; as errors) {
+      <mat-error>
+        @if (errors['server']) {
+          {{ errors['server'] }}
+        } @else if (errors['required']) {
+          Title is required
+        } @else {
+          Title must be at most {{ limits.titleMaxLength }} characters
+        }
+      </mat-error>
+    }
+  </mat-form-field>
+
+  <mat-form-field appearance="outline">
+    <mat-label>Description</mat-label>
+    <textarea matInput formControlName="description" rows="4"></textarea>
+    @if (form.controls.description.errors; as errors) {
+      <mat-error>
+        @if (errors['server']) {
+          {{ errors['server'] }}
+        } @else {
+          Description must be at most {{ limits.descriptionMaxLength }} characters
+        }
+      </mat-error>
+    }
+  </mat-form-field>
+
+  <mat-form-field appearance="outline">
+    <mat-label>Status</mat-label>
+    <mat-select formControlName="status">
+      @for (status of statuses; track status) {
+        <mat-option [value]="status">{{ labels[status] }}</mat-option>
+      }
+    </mat-select>
+    @if (form.controls.status.errors; as errors) {
+      <mat-error>{{ errors['server'] ?? 'Status is required' }}</mat-error>
+    }
+  </mat-form-field>
+
+  <mat-form-field appearance="outline">
+    <mat-label>Due date</mat-label>
+    <input
+      matInput
+      formControlName="dueDate"
+      [matDatepicker]="picker"
+      [min]="minDate()"
+      [matDatepickerFilter]="selectableDates()"
+      required
+    />
+    <mat-datepicker-toggle matIconSuffix [for]="picker" />
+    <mat-datepicker #picker />
+    @if (form.controls.dueDate.errors; as errors) {
+      <mat-error>
+        @if (errors['server']) {
+          {{ errors['server'] }}
+        } @else if (errors['matDatepickerParse']) {
+          Enter a valid date
+        } @else if (errors['required']) {
+          Due date is required
+        } @else {
+          Due date cannot be in the past
+        }
+      </mat-error>
+    }
+  </mat-form-field>
+
+  @if (saving()) {
+    <mat-progress-bar mode="indeterminate" aria-label="Saving the task" />
+  }
+
+  <div class="task-form__actions">
+    <ng-content />
+    <span class="task-form__spacer"></span>
+    <button matButton type="button" data-action="cancel" (click)="cancelled.emit()">Cancel</button>
+    <button matButton="filled" type="submit" [disabled]="saving()">Save</button>
+  </div>
+</form>

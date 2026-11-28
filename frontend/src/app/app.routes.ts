@@ -11,7 +11,22 @@ export const routes: Routes = [
   {
     path: '',
     canMatch: [authGuard],
-    children: [{ path: '', component: HomeComponent }],
+    children: [
+      { path: '', component: HomeComponent },
+      {
+        path: 'tasks',
+        loadComponent: () => import('./features/tasks/task-list.component').then((m) => m.TaskListComponent),
+      },
+      // Before `tasks/:id`, which would otherwise take "new" for an id.
+      {
+        path: 'tasks/new',
+        loadComponent: () => import('./features/tasks/task-edit.component').then((m) => m.TaskEditComponent),
+      },
+      {
+        path: 'tasks/:id',
+        loadComponent: () => import('./features/tasks/task-edit.component').then((m) => m.TaskEditComponent),
+      },
+    ],
   },
   { path: '**', redirectTo: '' },
 ];

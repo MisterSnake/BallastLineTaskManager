@@ -1,3 +1,4 @@
+using System.Text.Json.Serialization;
 using BallastLine.Api.Authentication;
 using BallastLine.Api.Endpoints;
 using BallastLine.Api.ErrorHandling;
@@ -19,6 +20,9 @@ builder.Services.AddTokenAuthentication();
 builder.Services.AddAuthRateLimiting(builder.Configuration);
 builder.Services.AddTrustedProxies(builder.Configuration);
 builder.Services.AddDemoUserSeeding(builder.Configuration);
+// Enums travel as their names. Numbers are refused, so that only the documented values are accepted.
+builder.Services.ConfigureHttpJsonOptions(options =>
+    options.SerializerOptions.Converters.Add(new JsonStringEnumConverter(allowIntegerValues: false)));
 
 var app = builder.Build();
 
@@ -33,5 +37,6 @@ app.UseMiddleware<RequestBodySizeLimitMiddleware>();
 app.MapHealthChecks("/health", new HealthCheckOptions { ResponseWriter = HealthResponseWriter.WriteAsync })
     .AllowAnonymous();
 app.MapAuthEndpoints();
+app.MapTaskEndpoints();
 
 app.Run();
