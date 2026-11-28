@@ -6,7 +6,7 @@ import { RouterTestingHarness } from '@angular/router/testing';
 import { routes } from '../../app.routes';
 import { LoginComponent } from '../../features/auth/login.component';
 import { RegisterComponent } from '../../features/auth/register.component';
-import { HomeComponent } from '../../features/home/home.component';
+import { TaskListComponent } from '../../features/tasks/task-list.component';
 import { AuthStore } from './auth-store';
 import { authGuard } from './auth.guards';
 
@@ -45,6 +45,7 @@ describe('route guards', () => {
   describe('without a session', () => {
     it.each([
       ['/', '/login?returnUrl=%2F'],
+      ['/status', '/login?returnUrl=%2Fstatus'],
       ['/some/deep/page?tab=2', '/login?returnUrl=%2Fsome%2Fdeep%2Fpage%3Ftab%3D2'],
       ['/tasks/abc', '/login?returnUrl=%2Ftasks%2Fabc'],
     ])('redirects %s to login, remembering the requested URL', async (requested, expected) => {
@@ -69,26 +70,28 @@ describe('route guards', () => {
   describe('with a session', () => {
     beforeEach(signIn);
 
-    it('shows protected pages', async () => {
-      await harness.navigateByUrl('/', HomeComponent);
+    // The task list is loaded lazily, so its class is only known once its route has been loaded.
+    async function expectTaskList(requested: string): Promise<void> {
+      await harness.navigateByUrl(requested);
 
-      expect(url()).toBe('/');
+      expect(url()).toBe('/tasks');
+      expect(harness.routeDebugElement?.componentInstance).toBeInstanceOf(TaskListComponent);
+    }
+
+    it('shows the task list at the application root', async () => {
+      await expectTaskList('/');
     });
 
-    it.each(['/login', '/register', '/login?returnUrl=%2Fx'])('redirects %s to the home page', async (requested) => {
-      await harness.navigateByUrl(requested, HomeComponent);
-
-      expect(url()).toBe('/');
+    it.each(['/login', '/register', '/login?returnUrl=%2Fx'])('redirects %s to the task list', async (requested) => {
+      await expectTaskList(requested);
     });
 
-    it('sends unknown URLs to the home page', async () => {
-      await harness.navigateByUrl('/does-not-exist', HomeComponent);
-
-      expect(url()).toBe('/');
+    it('sends unknown URLs to the task list', async () => {
+      await expectTaskList('/does-not-exist');
     });
 
     it('protects the pages again after the session ends', async () => {
-      await harness.navigateByUrl('/', HomeComponent);
+      await expectTaskList('/');
       TestBed.inject(AuthStore).end('logout');
       await harness.fixture.whenStable();
 
