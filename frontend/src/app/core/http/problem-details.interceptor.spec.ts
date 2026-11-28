@@ -26,8 +26,13 @@ describe('problemDetailsInterceptor', () => {
 
   afterEach(() => backend.verify());
 
-  function failingRequest(status: number, body: object, context?: HttpContext): Promise<unknown> {
-    const result = firstValueFrom(http.get('/api/things', { context })).then(
+  function failingRequest(
+    status: number,
+    body: object,
+    context?: HttpContext,
+    headers?: Record<string, string>,
+  ): Promise<unknown> {
+    const result = firstValueFrom(http.get('/api/things', { context, headers })).then(
       () => expect.unreachable('the request should fail'),
       (error: unknown) => error,
     );
@@ -73,6 +78,28 @@ describe('problemDetailsInterceptor', () => {
 
     expect(error).toMatchObject({ status: 500 });
     expect(store.error()).toBeNull();
+  });
+
+  const withToken = { Authorization: 'Bearer token' };
+  const unauthorizedError = { type: 'about:blank', title: 'Unauthorized', status: 401 };
+
+  it('does not report a 401 of a call that carried a token, which ends the session instead', async () => {
+    const error = await failingRequest(401, unauthorizedError, undefined, withToken);
+
+    expect(error).toMatchObject({ status: 401 });
+    expect(store.error()).toBeNull();
+  });
+
+  it('reports a 401 of a call that carried no token', async () => {
+    await failingRequest(401, unauthorizedError);
+
+    expect(store.error()?.status).toBe(401);
+  });
+
+  it.each([403, 500])('still reports a %i of a call that carried a token', async (status) => {
+    await failingRequest(status, { ...serverError, status }, undefined, withToken);
+
+    expect(store.error()?.status).toBe(status);
   });
 
   it('leaves successful responses untouched', async () => {

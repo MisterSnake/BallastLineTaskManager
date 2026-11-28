@@ -4,6 +4,7 @@ import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
 import { RouterTestingHarness } from '@angular/router/testing';
 import { routes } from '../../app.routes';
+import { AuthStore } from '../../core/auth/auth-store';
 import { ErrorStore } from '../../core/errors/error-store';
 import { problemDetailsInterceptor } from '../../core/http/problem-details.interceptor';
 import { HomeComponent } from './home.component';
@@ -80,6 +81,11 @@ describe('HomeComponent', () => {
   });
 
   it('is the default route', async () => {
+    TestBed.inject(AuthStore).start({
+      accessToken: 'token',
+      expiresAt: new Date(Date.now() + 3_600_000).toISOString(),
+      user: { id: 'user-1', displayName: 'Ana' },
+    });
     const harness = await RouterTestingHarness.create();
 
     const component = await harness.navigateByUrl('/', HomeComponent);

@@ -1,9 +1,16 @@
 using BallastLine.Application.Abstractions.Data;
+using BallastLine.Application.Abstractions.Security;
+using BallastLine.Application.Abstractions.Users;
 using BallastLine.Infrastructure.Health;
 using BallastLine.Infrastructure.Persistence;
+using BallastLine.Infrastructure.Persistence.Users;
+using BallastLine.Infrastructure.Security;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.EntityFrameworkCore.Diagnostics;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.Logging;
+using Microsoft.Extensions.Options;
 using Npgsql;
 
 namespace BallastLine.Infrastructure;
@@ -22,13 +29,40 @@ public static class DependencyInjection
                 : throw new InvalidOperationException(
                     $"The connection string 'ConnectionStrings:{ConnectionStringName}' is not configured.")));
 
-        services.AddDbContext<AppDbContext>((provider, options) =>
-            options.UseNpgsql(provider.GetRequiredService<NpgsqlDataSource>()));
+        services.AddDbContext<AppDbContext>((provider, options) => options
+            .UseNpgsql(provider.GetRequiredService<NpgsqlDataSource>())
+            // EF Core logs a failed write as an error before the caller can handle it, which would report every
+            // registration of an existing email, and every restart that finds the demo user, as a failure. A
+            // failure that nothing handles is still logged as an error by whoever catches the exception.
+            .ConfigureWarnings(warnings => warnings.Log(
+                (RelationalEventId.CommandError, LogLevel.Debug),
+                (CoreEventId.SaveChangesFailed, LogLevel.Debug))));
 
         services.AddSingleton<IDbConnectionFactory, NpgsqlConnectionFactory>();
+        services.AddScoped<IUserRepository, UserRepository>();
+        services.AddSingleton<IUserCredentialsReader, UserCredentialsReader>();
 
         services.AddHealthChecks().AddCheck<DatabaseHealthCheck>("database");
 
+        AddSecurity(services, configuration);
+
         return services;
+    }
+
+    private static void AddSecurity(IServiceCollection services, IConfiguration configuration)
+    {
+        services.AddSingleton<IValidateOptions<PasswordHashingOptions>, PasswordHashingOptionsValidator>();
+        services.AddOptions<PasswordHashingOptions>()
+            .Bind(configuration.GetSection(PasswordHashingOptions.SectionName))
+            .ValidateOnStart();
+
+        services.AddSingleton<IValidateOptions<JwtOptions>, JwtOptionsValidator>();
+        services.AddOptions<JwtOptions>()
+            .Bind(configuration.GetSection(JwtOptions.SectionName))
+            .ValidateOnStart();
+        services.AddSingleton<IAccessTokenIssuer, JwtAccessTokenIssuer>();
+
+        // A singleton: the dummy hash is computed once.
+        services.AddSingleton<IPasswordHasher, Argon2idPasswordHasher>();
     }
 }

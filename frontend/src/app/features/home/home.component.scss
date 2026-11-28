@@ -5,12 +5,10 @@
 
 .health {
   padding: 1rem;
-  border: 1px solid #d0d7de;
-  border-radius: 8px;
 
   h2 {
     margin: 0 0 0.75rem;
-    font-size: 1.125rem;
+    font: var(--mat-sys-title-medium);
   }
 }
 
@@ -43,12 +41,12 @@ dd[data-state='Available'] {
 
 dd[data-state='Unavailable'],
 dd[data-state='Unreachable'] {
-  color: #cf222e;
+  color: var(--mat-sys-error);
 }
 
 .health__loading {
-  margin: 0;
-  color: #57606a;
+  margin: 0 0 0.75rem;
+  color: var(--mat-sys-on-surface-variant);
 }
 
 @media (min-width: 600px) {
@@ -57,6 +55,6 @@ dd[data-state='Unreachable'] {
   }
 
   .health h2 {
-    font-size: 1.25rem;
+    font: var(--mat-sys-title-large);
   }
 }

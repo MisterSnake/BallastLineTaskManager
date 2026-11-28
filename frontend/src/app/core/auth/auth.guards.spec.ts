@@ -1,0 +1,88 @@
+import { provideHttpClient } from '@angular/common/http';
+import { provideHttpClientTesting } from '@angular/common/http/testing';
+import { TestBed } from '@angular/core/testing';
+import { Router, provideRouter } from '@angular/router';
+import { RouterTestingHarness } from '@angular/router/testing';
+import { routes } from '../../app.routes';
+import { LoginComponent } from '../../features/auth/login.component';
+import { RegisterComponent } from '../../features/auth/register.component';
+import { HomeComponent } from '../../features/home/home.component';
+import { AuthStore } from './auth-store';
+
+describe('route guards', () => {
+  let harness: RouterTestingHarness;
+
+  beforeEach(async () => {
+    sessionStorage.clear();
+    TestBed.configureTestingModule({
+      providers: [provideRouter(routes), provideHttpClient(), provideHttpClientTesting()],
+    });
+    harness = await RouterTestingHarness.create();
+  });
+
+  const url = () => TestBed.inject(Router).url;
+
+  function signIn(): void {
+    TestBed.inject(AuthStore).start({
+      accessToken: 'token',
+      expiresAt: new Date(Date.now() + 3_600_000).toISOString(),
+      user: { id: 'user-1', displayName: 'Ana' },
+    });
+  }
+
+  describe('without a session', () => {
+    it.each([
+      ['/', '/login?returnUrl=%2F'],
+      ['/some/deep/page?tab=2', '/login?returnUrl=%2Fsome%2Fdeep%2Fpage%3Ftab%3D2'],
+    ])('redirects %s to login, remembering the requested URL', async (requested, expected) => {
+      await harness.navigateByUrl(requested, LoginComponent);
+
+      expect(url()).toBe(expected);
+    });
+
+    it('shows the login page', async () => {
+      await harness.navigateByUrl('/login', LoginComponent);
+
+      expect(url()).toBe('/login');
+    });
+
+    it('shows the sign-up page', async () => {
+      await harness.navigateByUrl('/register', RegisterComponent);
+
+      expect(url()).toBe('/register');
+    });
+  });
+
+  describe('with a session', () => {
+    beforeEach(signIn);
+
+    it('shows protected pages', async () => {
+      await harness.navigateByUrl('/', HomeComponent);
+
+      expect(url()).toBe('/');
+    });
+
+    it.each(['/login', '/register', '/login?returnUrl=%2Fx'])('redirects %s to the home page', async (requested) => {
+      await harness.navigateByUrl(requested, HomeComponent);
+
+      expect(url()).toBe('/');
+    });
+
+    it('sends unknown URLs to the home page', async () => {
+      await harness.navigateByUrl('/does-not-exist', HomeComponent);
+
+      expect(url()).toBe('/');
+    });
+
+    it('protects the pages again after the session ends', async () => {
+      await harness.navigateByUrl('/', HomeComponent);
+      TestBed.inject(AuthStore).end('logout');
+      await harness.fixture.whenStable();
+
+      // What the back button would request.
+      await harness.navigateByUrl('/', LoginComponent);
+
+      expect(url()).toContain('/login');
+    });
+  });
+});

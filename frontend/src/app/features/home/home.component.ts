@@ -1,4 +1,6 @@
 import { Component, computed, inject } from '@angular/core';
+import { MatCardModule } from '@angular/material/card';
+import { MatProgressBarModule } from '@angular/material/progress-bar';
 import { HealthService, HealthState } from './health.service';
 
 interface Availability {
@@ -15,9 +17,10 @@ const AVAILABILITY: Record<Exclude<HealthState, 'loading'>, Availability> = {
 
 @Component({
   selector: 'app-home',
+  imports: [MatCardModule, MatProgressBarModule],
   styleUrl: './home.component.scss',
   template: `
-    <section class="health" aria-labelledby="health-heading">
+    <mat-card appearance="outlined" class="health" role="region" aria-labelledby="health-heading">
       <h2 id="health-heading">System status</h2>
 
       <div role="status">
@@ -34,9 +37,10 @@ const AVAILABILITY: Record<Exclude<HealthState, 'loading'>, Availability> = {
           </dl>
         } @else {
           <p class="health__loading">Checking system status…</p>
+          <mat-progress-bar mode="indeterminate" aria-hidden="true" />
         }
       </div>
-    </section>
+    </mat-card>
   `,
 })
 export class HomeComponent {

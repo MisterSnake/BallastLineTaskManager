@@ -1,4 +1,29 @@
-/* Mobile-first global styles. No UI component library has been chosen yet. */
+@use 'sass:string';
+@use '@angular/material' as mat;
+
+// System fonts only, so that no font has to be downloaded.
+$system-font: string.unquote("system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif");
+
+html {
+  height: 100%;
+
+  @include mat.theme(
+    (
+      color: (
+        theme-type: light,
+        primary: mat.$azure-palette,
+        tertiary: mat.$blue-palette,
+      ),
+      typography: (
+        plain-family: $system-font,
+        brand-family: $system-font,
+      ),
+      density: 0,
+    )
+  );
+}
+
+// Mobile-first global styles.
 *,
 *::before,
 *::after {
@@ -6,14 +31,15 @@
 }
 
 body {
+  height: 100%;
   margin: 0;
-  font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
-  line-height: 1.5;
-  color: #1f2328;
-  background: #ffffff;
+  color-scheme: light;
+  font: var(--mat-sys-body-large);
+  color: var(--mat-sys-on-surface);
+  background: var(--mat-sys-surface);
 }
 
-/* Fluid on narrow screens, centered with a maximum width on wide ones. */
+// Fluid on narrow screens, centered with a maximum width on wide ones.
 .container {
   display: block;
   width: 100%;

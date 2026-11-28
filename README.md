@@ -25,7 +25,7 @@ docker info             # fails if Docker is not running
 docker compose version
 ```
 
-Ports **5432** (database), **5080** (API) and **4200** (frontend) must be free.
+Ports **5432** (database), **7080** and **5080** (API, HTTPS and HTTP) and **4200** (frontend) must be free.
 
 ## Quick start
 
@@ -51,13 +51,15 @@ dotnet ef database update --project src/BallastLine.Infrastructure --startup-pro
 
 The last command ends with `Done.`
 
-**3. Start the API**, still in `backend/`:
+**3. Start the API**, still in `backend/`. The first command creates and trusts the local HTTPS certificate; it is
+needed once per machine, and Windows and macOS ask you to confirm (see [HTTPS](#https) for Linux):
 
 ```sh
+dotnet dev-certs https --trust
 dotnet run --project src/BallastLine.Api
 ```
 
-Wait for `Now listening on: http://localhost:5080`, and leave this terminal open.
+Wait for `Now listening on: https://localhost:7080`, and leave this terminal open.
 
 **4. Start the frontend** in a second terminal, from the repository root:
 
@@ -67,7 +69,22 @@ npm ci
 npm start
 ```
 
-**5. Open <http://localhost:4200>.** The home view shows **Backend: Available** and **Database: Available**.
+**5. Open <http://localhost:4200>** and sign in with the [demo account](#demo-account). The home view shows
+**Backend: Available** and **Database: Available**.
+
+## Demo account
+
+| Email                      | Password             |
+|----------------------------|----------------------|
+| `demo@ballastline.example` | `BallastLine-Demo-1` |
+
+The API creates this account when it starts, through the same validation and hashing as any registration. Seeding is
+idempotent: an existing account is never duplicated or overwritten. It is controlled by the `Seed:DemoUser` settings
+(`Enabled`, `Email`, `DisplayName`, `Password`). It is **enabled** in `appsettings.Development.json` and
+**disabled** everywhere else. To turn it off locally, set `Seed__DemoUser__Enabled=false`.
+
+Seeding needs the database schema. If the migrations were not applied, the API logs an error that says so and starts
+without the account; apply them and restart the API.
 
 ### Stopping
 
@@ -102,12 +119,17 @@ After pulling new changes, repeat steps 2 to 4 so that new packages and migratio
 |---------|----------|
 | `failed to connect to the docker API` | Docker is not running. Start Docker Desktop, wait until it is ready and retry. |
 | The home view shows **Backend: Unreachable** | The API is not running. Complete step 3, then reload the page. |
+| The API fails to start with `Unable to configure HTTPS endpoint` | There is no development certificate. Run `dotnet dev-certs https --trust`. |
+| The browser or `curl` rejects the certificate of `https://localhost:7080` | Run `dotnet dev-certs https --trust`, then restart the browser. |
+| The API fails to start and names `Jwt:SigningKey` or `PasswordHashing:Pepper` | A required [secret](#configuration-and-secrets) is missing, too short, or is a committed development value outside Development. |
+| The demo account cannot sign in | Check the API log for a seeding error. The account is not updated once it exists, so if you changed the [pepper](#configuration-and-secrets) or its password, recreate the database with `docker compose down -v` and repeat steps 2 and 3. |
+| An auth request returns **429** | The [rate limit](#authentication-api) was reached. Wait for the time in the `Retry-After` header. |
 | The home view shows **Database: Unavailable** | Run `docker compose up -d --wait`, then reload the page. The API log shows the cause. |
 | `dotnet` reports that a compatible SDK was not found | Install the .NET 11 SDK; `backend/global.json` requires it. |
 | `dotnet ef` or `reportgenerator` is not found, or `dotnet test` fails mentioning VSTest | Run the command from `backend/`, which holds the SDK, test and tool settings. For missing tools, also run `dotnet tool restore`. |
 | `dotnet ef` reports a missing `project.assets.json` or a failed build | Run `dotnet restore BallastLine.slnx`, then retry. |
 | On Windows, a .NET DLL cannot be loaded and the error shows `0x800711C7` (blocked by an Application Control policy) | Windows blocked a locally built, unsigned DLL, for example through Smart App Control. This is not a test or code failure, and it can affect coverage runs, which rewrite DLLs, even when `dotnet test` passes. The `Microsoft-Windows-CodeIntegrity/Operational` event log names the blocked file. On a managed computer, ask your administrator. |
-| Port 5080 or 4200 is already in use | Stop the other program, often an earlier run of this app. |
+| Port 7080, 5080 or 4200 is already in use | Stop the other program, often an earlier run of this app. |
 | `npm ci` fails with `EBUSY` | Stop the running frontend (`npm start`), then retry. |
 | Port 5432 is already in use, or the database rejects the password | Another PostgreSQL is probably using the port. Stop it, or use another port as described below. |
 
@@ -197,7 +219,16 @@ To add a migration after changing the model (replace `MigrationName`):
 dotnet ef migrations add MigrationName --project src/BallastLine.Infrastructure --startup-project src/BallastLine.Api --output-dir Persistence/Migrations
 ```
 
-Until the first entity is added, EF Core warns that it found no `IEntityTypeConfiguration` types. This is expected.
+| Migration       | Change |
+|-----------------|--------|
+| `InitialCreate` | Empty starting point. |
+| `AddUsers`      | The `users` table, with a unique index on the normalized email. |
+
+To undo `AddUsers`, which **drops the `users` table and every account**:
+
+```sh
+dotnet ef database update InitialCreate --project src/BallastLine.Infrastructure --startup-project src/BallastLine.Api
+```
 
 ## Running the API
 
@@ -207,11 +238,12 @@ Start the database and apply the migrations first, then:
 dotnet run --project src/BallastLine.Api
 ```
 
-The API listens on <http://localhost:5080> in the Development environment. To check it, open
-<http://localhost:5080/health> in a browser, or run (in Windows PowerShell, type `curl.exe` instead of `curl`):
+The default `https` launch profile listens on <https://localhost:7080> in the Development environment, and on
+<http://localhost:5080>, which redirects to HTTPS. To check it, open <https://localhost:7080/health> in a browser,
+or run (in Windows PowerShell, type `curl.exe` instead of `curl`):
 
 ```sh
-curl http://localhost:5080/health
+curl https://localhost:7080/health
 ```
 
 ```json
@@ -221,6 +253,124 @@ curl http://localhost:5080/health
 If the database cannot be reached, `/health` returns **503** with `Unhealthy` statuses and no other details; the
 cause is in the API log. Every other 4xx and 5xx response is an RFC 9457 ProblemDetails document
 (`application/problem+json`) with a `traceId` that also identifies the request in the logs.
+
+For tools that cannot use HTTPS, `dotnet run --project src/BallastLine.Api --launch-profile http` serves only
+<http://localhost:5080>. The frontend dev server expects the `https` profile.
+
+## Authentication API
+
+Every endpoint needs a valid access token, sent as `Authorization: Bearer <token>`, unless it is listed as
+anonymous. The anonymous endpoints are `GET /health`, `register` and `login`. Requests and responses are JSON.
+
+| Endpoint | Request | Success | Errors |
+|----------|---------|---------|--------|
+| `POST /api/auth/register` (anonymous) | `email`, `displayName`, `password` | **202**, empty body | 400, 413, 429 |
+| `POST /api/auth/login` (anonymous) | `email`, `password` | **200** `{ accessToken, expiresAt, user: { id, displayName } }` | 400, 401, 413, 429 |
+| `GET /api/auth/me` | Access token | **200** `{ id, displayName }` | 401, 429 |
+
+| Status | Meaning |
+|--------|---------|
+| 400 | The body is not valid JSON, or a field is invalid; `errors` lists the messages by field. |
+| 401 | Login: wrong email or password, with the same response for both. Otherwise: the token is missing, invalid or expired, or its account no longer exists. |
+| 413 | The request body is over 4 KB. |
+| 429 | Too many requests from this IP address. `Retry-After` gives the seconds to wait. |
+
+- **Registration does not reveal which emails have accounts.** It answers 202 with the same empty body, after the
+  same password hashing, whether or not the email is already registered. An existing account is not changed.
+- **Rules:** email at most 254 characters and in the format that HTML email inputs accept; display name 1 to 100
+  characters; password 8 to 128 characters with no composition rules. Email and display name are trimmed, the
+  password is not, and emails are matched ignoring case.
+- **Tokens** are JWTs signed with HS256 that expire after 60 minutes, with 30 seconds of tolerated clock skew. There
+  are no refresh tokens or server-side logout, so a token stays valid until it expires.
+- **Passwords** are stored as Argon2id hashes (19 MiB, 2 iterations, parallelism 1) with a random salt per password
+  and a server-side pepper. The cost can be raised with `PasswordHashing:MemorySizeKib`, `Iterations` and
+  `Parallelism` without invalidating existing hashes.
+- **Rate limit:** the `/api/auth` endpoints share one limit of 10 requests per 60 seconds per client IP, set with
+  `RateLimiting:Auth:PermitLimit` and `RateLimiting:Auth:WindowSeconds`. Counts are kept in memory, so each API
+  instance counts on its own.
+
+## Configuration and secrets
+
+| Setting (environment variable) | Required | Value |
+|--------------------------------|----------|-------|
+| `ConnectionStrings__Default`   | Yes | PostgreSQL connection string. |
+| `Jwt__SigningKey`              | Yes | At least 32 random bytes, base64 encoded. Signs access tokens. |
+| `PasswordHashing__Pepper`      | Yes | At least 32 random bytes, base64 encoded. Mixed into every password hash. |
+| `Jwt__Issuer`, `Jwt__Audience` | Set in `appsettings.json` | Names written into tokens and checked when they are read. |
+
+**The signing key, pepper, demo password and database credentials committed in `appsettings.Development.json` and
+`docker-compose.yml` are for local development only.** They are public. They let a fresh clone run without any
+setup, and outside the Development environment the API refuses to start with the committed signing key or pepper.
+It also refuses to start if either one is missing or too short.
+
+In any other environment, supply your own values through environment variables or a secret store. This command
+generates one value; run it separately for each secret:
+
+```sh
+node -e "console.log(require('crypto').randomBytes(32).toString('base64'))"
+```
+
+> **Keep the pepper safe and do not change it.** It is not stored in the database, so losing or changing it stops
+> every existing account from signing in. Rotation is not supported yet. Changing the signing key only signs
+> everyone out.
+
+To use your own secrets locally without editing committed files, store them with .NET user secrets, which override
+`appsettings.Development.json`. From `backend/`, replace each `<value>` with a generated one:
+
+```sh
+dotnet user-secrets set "Jwt:SigningKey" "<value>" --project src/BallastLine.Api
+dotnet user-secrets set "PasswordHashing:Pepper" "<value>" --project src/BallastLine.Api
+dotnet user-secrets list --project src/BallastLine.Api
+```
+
+A new pepper does not match the demo account if it was already seeded; recreate the database as described in
+[Troubleshooting](#troubleshooting). To return to the committed values:
+
+```sh
+dotnet user-secrets clear --project src/BallastLine.Api
+```
+
+## HTTPS
+
+Passwords and tokens must travel only over HTTPS. The API redirects HTTP requests to HTTPS, and outside the
+Development environment it also sends `Strict-Transport-Security` (HSTS). HSTS is off in Development so that your
+browser does not start requiring HTTPS for every application on `localhost`.
+
+### Local development
+
+```sh
+dotnet dev-certs https --trust   # once per machine
+dotnet dev-certs https --check --trust
+```
+
+The `https` launch profile, which is the default for `dotnet run`, then serves <https://localhost:7080>. On Linux,
+`--trust` only covers some tools; see the [.NET instructions](https://aka.ms/dev-certs-trust). The frontend works
+even if the certificate is not trusted, because the dev server proxy does not verify it (`"secure": false` in
+`proxy.conf.json`). The browser talks to the dev server at `http://localhost:4200`, which listens only on your
+machine. Neither of these is suitable outside local development.
+
+### Production
+
+TLS normally ends at a reverse proxy or ingress, and the API runs on plain HTTP inside a private network. Configure
+the API so that redirection, HSTS and the per-IP rate limit see the original scheme and client IP:
+
+| Environment variable | Value |
+|----------------------|-------|
+| `ASPNETCORE_FORWARDEDHEADERS_ENABLED` | `true`, to read `X-Forwarded-Proto` and `X-Forwarded-For`. |
+| `ForwardedHeaders__KnownProxies__0` | The IP address of your proxy. Add `__1`, `__2` and so on for more. |
+| `ForwardedHeaders__KnownNetworks__0` | Or the network of your proxies, such as `10.0.0.0/8`. |
+| `ASPNETCORE_HTTPS_PORT` | The public HTTPS port, usually `443`. Without it, HTTP requests are not redirected. |
+
+- **List your proxy.** Forwarded headers are accepted only from the proxies and networks you list, or only from
+  loopback if you list none. This differs from the ASP.NET Core default for that switch, which trusts every caller
+  and would let any client fake its IP address and escape the rate limit. If the proxy is not listed, all clients
+  share the proxy's IP address and therefore one rate limit.
+- Only the last forwarded hop is read, so the API assumes a single proxy in front of it.
+- If the API serves HTTPS directly instead, give Kestrel a real certificate and leave forwarded headers disabled.
+- Set `AllowedHosts` to your host names instead of `*`.
+- **Add a Content-Security-Policy** where the frontend is served. The access token is kept in `sessionStorage`,
+  which any script running on the page can read, so restrict where scripts may come from (for example
+  `default-src 'self'`, adjusted and tested for the styles Angular adds at run time).
 
 ## Backend tests and coverage
 
@@ -262,12 +412,36 @@ npm test -- --watch=false --coverage     # run the tests with a coverage report 
 npm run build                            # production build in frontend/dist/
 ```
 
-The dev server proxies `/api` and `/health` to the API at <http://localhost:5080> (`proxy.conf.json`), so the
-browser stays same-origin and no CORS setup is needed. Start the API first to see it as healthy. Frontend coverage
-is reported separately from the backend report.
+The dev server proxies `/api` and `/health` to the API at <https://localhost:7080> (`proxy.conf.json`), so the
+browser stays same-origin and no CORS setup is needed. Start the API first, with its default `https` profile.
+Frontend coverage is reported separately from the backend report.
+
+The UI is built with [Angular Material](https://material.angular.dev/) (Material 3). The theme is in
+`src/styles.scss`. It uses system fonts and inline SVG icons, so nothing is downloaded from a font service.
+
+### Signing in
+
+- Every page except login and sign-up needs a session. Opening one without it shows the login page, which returns
+  you to the page you asked for.
+- **Log in** with the [demo account](#demo-account), or **sign up** first. After signing up you return to the login
+  page with your email filled in. The message is deliberately neutral ("if the account could be created"), because
+  the API does not say whether the email already had an account.
+- The toolbar shows your name and **Log out**. On screens up to 600px wide, they are in the account menu.
+
+### Session behavior
+
+- The access token, its expiry and your `id` and `displayName` are kept in `sessionStorage`. The session survives a
+  page reload and ends when the tab is closed. Another tab does not share it.
+- A session lasts as long as its token, 60 minutes. When the token expires, or the API rejects it, you are returned
+  to the login page with "Your session has expired". There is no automatic renewal.
+- **Log out is client-side only:** it removes the session from the browser, but the token itself stays valid until
+  it expires.
+- The token is added to calls to the application's own paths, except login and sign-up, and is never sent to other
+  origins.
 
 ## Dependency notes
 
+- Passwords are hashed with `Konscious.Security.Cryptography.Argon2` (MIT).
 - All NuGet versions are managed in `backend/Directory.Packages.props`.
 - MediatR is pinned to **12.5.0**, the last Apache-2.0 release. Later versions use a dual commercial license,
   so do not upgrade it without reviewing the license.

@@ -1,4 +1,5 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { provideRouter } from '@angular/router';
 import { AppComponent } from '../../app.component';
 import { ErrorBannerComponent } from './error-banner.component';
 import { ErrorStore } from './error-store';
@@ -53,6 +54,7 @@ describe('ErrorBannerComponent', () => {
 
 describe('application shell', () => {
   it('shows the shared error display', async () => {
+    TestBed.configureTestingModule({ providers: [provideRouter([])] });
     const fixture = TestBed.createComponent(AppComponent);
     TestBed.inject(ErrorStore).report({ status: 500, title: 'Server failed' });
     await fixture.whenStable();

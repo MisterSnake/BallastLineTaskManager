@@ -17,6 +17,7 @@ public static class TestEndpoints
     public const string ValidatedRoute = "/__test/validated";
     public const string JsonRoute = "/__test/json";
     public const string ThrowRoute = "/__test/throw";
+    public const string ProtectedRoute = "/__test/protected";
 
     public const string ExceptionMessage = "Secret internal detail: db-password-123";
 
@@ -35,18 +36,26 @@ public static class TestEndpoints
             // The application pipeline runs first, so its error handling wraps these endpoints.
             next(app);
             app.UseRouting();
+            // These routes are matched only here, so they need their own authorization step.
+            app.UseAuthorization();
             app.UseEndpoints(Map);
         };
 
         private static void Map(IEndpointRouteBuilder endpoints)
         {
+            // The API requires authentication by default, so the anonymous ones opt out like any other endpoint.
             endpoints.MapPost(ValidatedRoute, async (TestCommand command, ISender sender, CancellationToken ct) =>
-            {
-                await sender.Send(command, ct);
-                return Results.NoContent();
-            });
-            endpoints.MapPost(JsonRoute, (TestBody body) => Results.Ok(body));
-            endpoints.MapGet(ThrowRoute, IResult () => throw new InvalidOperationException(ExceptionMessage));
+                {
+                    await sender.Send(command, ct);
+                    return Results.NoContent();
+                })
+                .AllowAnonymous();
+            endpoints.MapPost(JsonRoute, (TestBody body) => Results.Ok(body)).AllowAnonymous();
+            endpoints.MapGet(ThrowRoute, IResult () => throw new InvalidOperationException(ExceptionMessage))
+                .AllowAnonymous();
+
+            // Deliberately says nothing about authorization.
+            endpoints.MapGet(ProtectedRoute, () => Results.NoContent());
         }
     }
 }

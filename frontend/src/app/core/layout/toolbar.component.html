@@ -1,0 +1,31 @@
+<mat-toolbar class="toolbar">
+  <h1 class="toolbar__title"><a routerLink="/">BallastLine Task Manager</a></h1>
+
+  @if (isCompact()) {
+    <button matIconButton type="button" aria-label="Account menu" [matMenuTriggerFor]="accountMenu">
+      <!-- Inline icons, so that no icon font has to be downloaded. -->
+      <mat-icon aria-hidden="true">
+        <svg viewBox="0 0 24 24" fill="currentColor" focusable="false">
+          <path
+            d="M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20Zm0 3a3 3 0 1 1 0 6 3 3 0 0 1 0-6Zm0 14.2a7.2 7.2 0 0 1-6-3.22c.03-1.99 4-3.08 6-3.08s5.97 1.09 6 3.08a7.2 7.2 0 0 1-6 3.22Z"
+          />
+        </svg>
+      </mat-icon>
+    </button>
+    <mat-menu #accountMenu="matMenu">
+      @if (auth.user(); as user) {
+        <p class="toolbar__menu-user">{{ user.displayName }}</p>
+        <button mat-menu-item type="button" data-action="logout" (click)="auth.end('logout')">Log out</button>
+      } @else {
+        <a mat-menu-item routerLink="/login" data-action="login">Log in</a>
+        <a mat-menu-item routerLink="/register" data-action="register">Sign up</a>
+      }
+    </mat-menu>
+  } @else if (auth.user(); as user) {
+    <span class="toolbar__user">{{ user.displayName }}</span>
+    <button matButton type="button" data-action="logout" (click)="auth.end('logout')">Log out</button>
+  } @else {
+    <a matButton routerLink="/login" data-action="login">Log in</a>
+    <a matButton="filled" routerLink="/register" data-action="register">Sign up</a>
+  }
+</mat-toolbar>
