@@ -1,0 +1,29 @@
+/* Mobile-first global styles. No UI component library has been chosen yet. */
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  line-height: 1.5;
+  color: #1f2328;
+  background: #ffffff;
+}
+
+/* Fluid on narrow screens, centered with a maximum width on wide ones. */
+.container {
+  display: block;
+  width: 100%;
+  max-width: 960px;
+  margin-inline: auto;
+  padding-inline: 1rem;
+}
+
+@media (min-width: 600px) {
+  .container {
+    padding-inline: 1.5rem;
+  }
+}

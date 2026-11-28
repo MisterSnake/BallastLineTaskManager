@@ -1,0 +1,62 @@
+:host {
+  display: block;
+  margin-top: 1rem;
+}
+
+.health {
+  padding: 1rem;
+  border: 1px solid #d0d7de;
+  border-radius: 8px;
+
+  h2 {
+    margin: 0 0 0.75rem;
+    font-size: 1.125rem;
+  }
+}
+
+.health__list {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  margin: 0;
+}
+
+.health__item {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 0.5rem;
+
+  dt {
+    font-weight: 600;
+  }
+
+  dd {
+    margin: 0;
+  }
+}
+
+/* The text always states the status; color only reinforces it. */
+dd[data-state='Available'] {
+  color: #1a7f37;
+}
+
+dd[data-state='Unavailable'],
+dd[data-state='Unreachable'] {
+  color: #cf222e;
+}
+
+.health__loading {
+  margin: 0;
+  color: #57606a;
+}
+
+@media (min-width: 600px) {
+  .health {
+    padding: 1.5rem;
+  }
+
+  .health h2 {
+    font-size: 1.25rem;
+  }
+}

@@ -1,0 +1,23 @@
+# .NET
+bin/
+obj/
+*.user
+*.suo
+.vs/
+TestResults/
+
+# Node / Angular
+node_modules/
+frontend/dist/
+frontend/.angular/
+frontend/coverage/
+
+# Build, test and coverage output
+artifacts/
+
+# IDE, OS and local settings
+.idea/
+.DS_Store
+Thumbs.db
+.env
+.claude/settings.local.json
