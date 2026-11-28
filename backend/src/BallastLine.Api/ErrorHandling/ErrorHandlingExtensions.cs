@@ -22,6 +22,7 @@ public static class ErrorHandlingExtensions
         // Order matters: the first handler that accepts an exception wins.
         services.AddExceptionHandler<ValidationExceptionHandler>();
         services.AddExceptionHandler<BadHttpRequestExceptionHandler>();
+        services.AddExceptionHandler<InvalidCredentialsExceptionHandler>();
         services.AddExceptionHandler<GlobalExceptionHandler>();
 
         return services;

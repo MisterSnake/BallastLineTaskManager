@@ -1,5 +1,6 @@
 using System.Text.Json;
 using BallastLine.Api.ErrorHandling;
+using BallastLine.Application.Users.Login;
 using Bogus;
 using FluentValidation.Results;
 using Microsoft.AspNetCore.Diagnostics;
@@ -64,6 +65,18 @@ public sealed class ExceptionHandlerTests : IDisposable
     }
 
     [Fact]
+    public async Task Invalid_credentials_handler_returns_401_with_a_generic_title()
+    {
+        var (handled, context) = await HandleAsync(
+            new InvalidCredentialsExceptionHandler(ProblemDetailsService), new InvalidCredentialsException());
+
+        handled.ShouldBeTrue();
+        var body = ReadProblem(context, expectedStatus: 401);
+        body.GetProperty("title").GetString().ShouldBe("Invalid email or password");
+        body.TryGetProperty("detail", out _).ShouldBeFalse();
+    }
+
+    [Fact]
     public async Task Specific_handlers_ignore_other_exceptions()
     {
         var exception = new InvalidOperationException();
@@ -73,7 +86,11 @@ public sealed class ExceptionHandlerTests : IDisposable
         var (badRequestHandled, _) = await HandleAsync(
             new BadHttpRequestExceptionHandler(ProblemDetailsService), exception);
 
+        var (credentialsHandled, _) = await HandleAsync(
+            new InvalidCredentialsExceptionHandler(ProblemDetailsService), exception);
+
         validationHandled.ShouldBeFalse();
+        credentialsHandled.ShouldBeFalse();
         badRequestHandled.ShouldBeFalse();
     }
 

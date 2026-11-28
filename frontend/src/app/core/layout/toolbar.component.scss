@@ -1,0 +1,42 @@
+.toolbar {
+  gap: 0.5rem;
+  border-bottom: 1px solid var(--mat-sys-outline-variant);
+}
+
+// Takes the free space, which pushes the actions to the end, and gives way to them when space is short.
+.toolbar__title {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  margin: 0;
+  font: var(--mat-sys-title-medium);
+  white-space: nowrap;
+  text-overflow: ellipsis;
+
+  a {
+    color: inherit;
+    text-decoration: none;
+  }
+}
+
+.toolbar__user {
+  overflow: hidden;
+  max-width: 16rem;
+  font: var(--mat-sys-body-large);
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.toolbar__menu-user {
+  margin: 0;
+  padding: 0.5rem 1rem;
+  max-width: 16rem;
+  overflow-wrap: anywhere;
+  font: var(--mat-sys-title-small);
+}
+
+@media (min-width: 600px) {
+  .toolbar__title {
+    font: var(--mat-sys-title-large);
+  }
+}

@@ -1,0 +1,59 @@
+// Mobile first: the card fills the width. On wider screens it is centered with a maximum width.
+:host {
+  display: flex;
+  justify-content: center;
+}
+
+mat-card {
+  width: 100%;
+  max-width: 420px;
+  padding: 1rem;
+
+  h2 {
+    margin: 0 0 1rem;
+    font: var(--mat-sys-headline-small);
+  }
+}
+
+form {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+}
+
+mat-form-field {
+  width: 100%;
+}
+
+.auth__message {
+  margin: 0 0 1rem;
+  padding: 0.75rem;
+  border-radius: var(--mat-sys-corner-small);
+  overflow-wrap: anywhere;
+  background: var(--mat-sys-secondary-container);
+  color: var(--mat-sys-on-secondary-container);
+}
+
+.auth__message--error {
+  background: var(--mat-sys-error-container);
+  color: var(--mat-sys-on-error-container);
+}
+
+.auth__alternative {
+  margin: 1rem 0 0;
+  text-align: center;
+
+  a {
+    color: var(--mat-sys-primary);
+  }
+}
+
+@media (min-width: 601px) {
+  :host {
+    padding-top: 2rem;
+  }
+
+  mat-card {
+    padding: 2rem;
+  }
+}

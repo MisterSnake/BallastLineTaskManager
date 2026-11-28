@@ -1,0 +1,75 @@
+<mat-card appearance="outlined">
+  <h2>Sign up</h2>
+
+  @if (failure(); as message) {
+    <p class="auth__message auth__message--error" role="alert">{{ message }}</p>
+  }
+
+  <form [formGroup]="form" (ngSubmit)="submit()" novalidate>
+    <mat-form-field appearance="outline">
+      <mat-label>Email</mat-label>
+      <input matInput type="email" formControlName="email" autocomplete="email" required />
+      @if (form.controls.email.errors; as errors) {
+        <mat-error>
+          @if (errors['server']) {
+            {{ errors['server'] }}
+          } @else if (errors['required']) {
+            Email is required
+          } @else if (errors['maxlength']) {
+            Email must be at most {{ limits.emailMaxLength }} characters
+          } @else {
+            Enter a valid email address
+          }
+        </mat-error>
+      }
+    </mat-form-field>
+
+    <mat-form-field appearance="outline">
+      <mat-label>Display name</mat-label>
+      <input matInput type="text" formControlName="displayName" autocomplete="name" required />
+      @if (form.controls.displayName.errors; as errors) {
+        <mat-error>
+          @if (errors['server']) {
+            {{ errors['server'] }}
+          } @else if (errors['required']) {
+            Display name is required
+          } @else {
+            Display name must be at most {{ limits.displayNameMaxLength }} characters
+          }
+        </mat-error>
+      }
+    </mat-form-field>
+
+    <mat-form-field appearance="outline">
+      <mat-label>Password</mat-label>
+      <input matInput type="password" formControlName="password" autocomplete="new-password" required />
+      @if (form.controls.password.errors; as errors) {
+        <mat-error>
+          @if (errors['server']) {
+            {{ errors['server'] }}
+          } @else if (errors['required']) {
+            Password is required
+          } @else {
+            Password must be {{ limits.passwordMinLength }} to {{ limits.passwordMaxLength }} characters
+          }
+        </mat-error>
+      }
+    </mat-form-field>
+
+    <mat-form-field appearance="outline">
+      <mat-label>Confirm password</mat-label>
+      <input matInput type="password" formControlName="confirmPassword" autocomplete="new-password" required />
+      @if (form.controls.confirmPassword.errors; as errors) {
+        <mat-error>{{ errors['required'] ? 'Confirm your password' : 'Passwords do not match' }}</mat-error>
+      }
+    </mat-form-field>
+
+    @if (submitting()) {
+      <mat-progress-bar mode="indeterminate" aria-label="Signing up" />
+    }
+
+    <button matButton="filled" type="submit" [disabled]="submitting()">Sign up</button>
+  </form>
+
+  <p class="auth__alternative">Already have an account? <a routerLink="/login">Log in</a></p>
+</mat-card>

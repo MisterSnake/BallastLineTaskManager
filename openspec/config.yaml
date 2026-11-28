@@ -31,6 +31,7 @@ context: |
   - Every list is paginated at the database level (never paginate in memory).
   - Errors are handled by a global exception handler and returned using the
     ProblemDetails pattern (RFC 9457).
+  - Use minimal API with route groups.
 
   Backend testing
   - Unit tests: xUnit, Shouldly (assertions), NSubstitute (mocks), Bogus (test data).

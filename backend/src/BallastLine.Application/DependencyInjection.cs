@@ -2,6 +2,7 @@ using BallastLine.Application.Behaviors;
 using FluentValidation;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.DependencyInjection.Extensions;
 
 namespace BallastLine.Application;
 
@@ -17,6 +18,7 @@ public static class DependencyInjection
             mediator.AddOpenBehavior(typeof(ValidationBehavior<,>));
         });
         services.AddValidatorsFromAssembly(assembly, includeInternalTypes: true);
+        services.TryAddSingleton(TimeProvider.System);
 
         return services;
     }
