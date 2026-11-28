@@ -1,4 +1,4 @@
-# BallastLine Task Manager
+# BallastLane Task Manager
 
 Monorepo with a .NET 11 backend (Clean Architecture) and an Angular 22 frontend, backed by PostgreSQL.
 
@@ -45,8 +45,8 @@ cd BallastLineTaskManager
 docker compose up -d --wait
 cd backend
 dotnet tool restore
-dotnet restore BallastLine.slnx
-dotnet ef database update --project src/BallastLine.Infrastructure --startup-project src/BallastLine.Api
+dotnet restore BallastLane.slnx
+dotnet ef database update --project src/BallastLane.Infrastructure --startup-project src/BallastLane.Api
 ```
 
 The last command ends with `Done.`
@@ -56,7 +56,7 @@ needed once per machine, and Windows and macOS ask you to confirm (see [HTTPS](#
 
 ```sh
 dotnet dev-certs https --trust
-dotnet run --project src/BallastLine.Api
+dotnet run --project src/BallastLane.Api
 ```
 
 Wait for `Now listening on: https://localhost:7080`, and leave this terminal open.
@@ -69,22 +69,8 @@ npm ci
 npm start
 ```
 
-**5. Open <http://localhost:4200>** and sign in with the [demo account](#demo-account). The home view shows
-**Backend: Available** and **Database: Available**.
-
-## Demo account
-
-| Email                      | Password             |
-|----------------------------|----------------------|
-| `demo@ballastline.example` | `BallastLine-Demo-1` |
-
-The API creates this account when it starts, through the same validation and hashing as any registration. Seeding is
-idempotent: an existing account is never duplicated or overwritten. It is controlled by the `Seed:DemoUser` settings
-(`Enabled`, `Email`, `DisplayName`, `Password`). It is **enabled** in `appsettings.Development.json` and
-**disabled** everywhere else. To turn it off locally, set `Seed__DemoUser__Enabled=false`.
-
-Seeding needs the database schema. If the migrations were not applied, the API logs an error that says so and starts
-without the account; apply them and restart the API.
+**5. Open <http://localhost:4200>**, choose **Sign up** and create an account, then log in with it. The home view
+shows **Backend: Available** and **Database: Available**.
 
 ### Stopping
 
@@ -101,7 +87,7 @@ With Docker running, start the database and the API, beginning at the repository
 ```sh
 docker compose up -d --wait
 cd backend
-dotnet run --project src/BallastLine.Api
+dotnet run --project src/BallastLane.Api
 ```
 
 In a second terminal, from the repository root:
@@ -122,12 +108,12 @@ After pulling new changes, repeat steps 2 to 4 so that new packages and migratio
 | The API fails to start with `Unable to configure HTTPS endpoint` | There is no development certificate. Run `dotnet dev-certs https --trust`. |
 | The browser or `curl` rejects the certificate of `https://localhost:7080` | Run `dotnet dev-certs https --trust`, then restart the browser. |
 | The API fails to start and names `Jwt:SigningKey` or `PasswordHashing:Pepper` | A required [secret](#configuration-and-secrets) is missing, too short, or is a committed development value outside Development. |
-| The demo account cannot sign in | Check the API log for a seeding error. The account is not updated once it exists, so if you changed the [pepper](#configuration-and-secrets) or its password, recreate the database with `docker compose down -v` and repeat steps 2 and 3. |
+| An existing account can no longer log in | If you changed the [pepper](#configuration-and-secrets), restore the previous one. Otherwise, you can start over: `docker compose down -v` **deletes all local data**. Then repeat steps 2 and 3 and sign up again. |
 | An auth request returns **429** | The [rate limit](#authentication-api) was reached. Wait for the time in the `Retry-After` header. |
 | The home view shows **Database: Unavailable** | Run `docker compose up -d --wait`, then reload the page. The API log shows the cause. |
 | `dotnet` reports that a compatible SDK was not found | Install the .NET 11 SDK; `backend/global.json` requires it. |
 | `dotnet ef` or `reportgenerator` is not found, or `dotnet test` fails mentioning VSTest | Run the command from `backend/`, which holds the SDK, test and tool settings. For missing tools, also run `dotnet tool restore`. |
-| `dotnet ef` reports a missing `project.assets.json` or a failed build | Run `dotnet restore BallastLine.slnx`, then retry. |
+| `dotnet ef` reports a missing `project.assets.json` or a failed build | Run `dotnet restore BallastLane.slnx`, then retry. |
 | On Windows, a .NET DLL cannot be loaded and the error shows `0x800711C7` (blocked by an Application Control policy) | Windows blocked a locally built, unsigned DLL, for example through Smart App Control. This is not a test or code failure, and it can affect coverage runs, which rewrite DLLs, even when `dotnet test` passes. The `Microsoft-Windows-CodeIntegrity/Operational` event log names the blocked file. On a managed computer, ask your administrator. |
 | Port 7080, 5080 or 4200 is already in use | Stop the other program, often an earlier run of this app. |
 | `npm ci` fails with `EBUSY` | Stop the running frontend (`npm start`), then retry. |
@@ -141,31 +127,63 @@ After pulling new changes, repeat steps 2 to 4 so that new packages and migratio
    PowerShell:
 
    ```powershell
-   $env:ConnectionStrings__Default = "Host=localhost;Port=5433;Database=ballastline;Username=ballastline;Password=ballastline_local"
+   $env:ConnectionStrings__Default = "Host=localhost;Port=5433;Database=ballastlane;Username=ballastlane;Password=ballastlane_local"
    ```
 
    bash or zsh:
 
    ```sh
-   export ConnectionStrings__Default="Host=localhost;Port=5433;Database=ballastline;Username=ballastline;Password=ballastline_local"
+   export ConnectionStrings__Default="Host=localhost;Port=5433;Database=ballastlane;Username=ballastlane;Password=ballastlane_local"
    ```
 
 3. Continue from step 2 of the Quick start. If you are already in `backend/`, run `docker compose up -d --wait` there;
    Docker Compose finds the file in the parent folder.
+
+### Upgrading from BallastLine
+
+The project was renamed to BallastLane. If you set it up before the rename, stop the API and the frontend, pull the
+changes and follow these steps from the repository root:
+
+1. Remove the old database. This **permanently deletes its data**, which is not migrated. It also frees port 5432:
+
+   ```sh
+   docker compose -p ballastline down -v
+   ```
+
+2. Delete the old build output, which can break the build.
+
+   PowerShell:
+
+   ```powershell
+   Get-ChildItem backend/src, backend/tests -Directory -Recurse -Include bin, obj | Remove-Item -Recurse -Force
+   ```
+
+   bash or zsh:
+
+   ```sh
+   find backend/src backend/tests -type d \( -name bin -o -name obj \) -prune -exec rm -rf {} +
+   ```
+
+   You can also delete the old project folders left in `backend/src/` and `backend/tests/` if they are now empty.
+
+3. Repeat steps 2 to 4 of the [Quick start](#quick-start).
+4. If you used your own [user secrets](#configuration-and-secrets), set them again: the API now reads them under a new
+   `UserSecretsId`.
+5. Sign up again in the browser, then log in. Removing the old database also removed its accounts.
 
 ## Repository layout
 
 ```
 backend/                           Everything for the .NET backend
   src/
-    BallastLine.Domain/            Domain model (no dependencies)
-    BallastLine.Application/       Use cases and abstractions
-    BallastLine.Infrastructure/    EF Core, Dapper, PostgreSQL
-    BallastLine.Api/               HTTP host and composition root
+    BallastLane.Domain/            Domain model (no dependencies)
+    BallastLane.Application/       Use cases and abstractions
+    BallastLane.Infrastructure/    EF Core, Dapper, PostgreSQL
+    BallastLane.Api/               HTTP host and composition root
   tests/
-    BallastLine.UnitTests/
-    BallastLine.IntegrationTests/
-  BallastLine.slnx                 Solution: the list of backend projects
+    BallastLane.UnitTests/
+    BallastLane.IntegrationTests/
+  BallastLane.slnx                 Solution: the list of backend projects
   Directory.Build.props            Build settings shared by all projects
   Directory.Packages.props         NuGet package versions shared by all projects
   global.json                      .NET SDK version and test runner
@@ -194,13 +212,18 @@ PostgreSQL listens on `localhost:5432`. The credentials in `docker-compose.yml` 
 `appsettings.Development.json` are for local development only. Override the API connection string with the
 `ConnectionStrings__Default` environment variable.
 
+> Earlier versions seeded a demo account, `demo@ballastlane.example`. A demo account that was already created is not
+> removed, and its password is public, so remove it from any database where that matters. Recreating a local database
+> (`docker compose down -v`, then step 2 of the [Quick start](#quick-start)) removes the demo account but **deletes
+> all of the database's data**.
+
 ## Backend
 
 Run the commands in this section and in the next three from `backend/`.
 
 ```sh
 dotnet tool restore               # restores dotnet-ef and ReportGenerator
-dotnet build BallastLine.slnx     # restores packages and builds; warnings are errors
+dotnet build BallastLane.slnx     # restores packages and builds; warnings are errors
 ```
 
 ## Database migrations
@@ -210,24 +233,31 @@ startup, so apply migrations explicitly after starting PostgreSQL. First run bot
 `dotnet ef` builds the projects but does not restore their NuGet packages.
 
 ```sh
-dotnet ef database update --project src/BallastLine.Infrastructure --startup-project src/BallastLine.Api
+dotnet ef database update --project src/BallastLane.Infrastructure --startup-project src/BallastLane.Api
 ```
 
 To add a migration after changing the model (replace `MigrationName`):
 
 ```sh
-dotnet ef migrations add MigrationName --project src/BallastLine.Infrastructure --startup-project src/BallastLine.Api --output-dir Persistence/Migrations
+dotnet ef migrations add MigrationName --project src/BallastLane.Infrastructure --startup-project src/BallastLane.Api --output-dir Persistence/Migrations
 ```
 
 | Migration       | Change |
 |-----------------|--------|
 | `InitialCreate` | Empty starting point. |
 | `AddUsers`      | The `users` table, with a unique index on the normalized email. |
+| `AddTasks`      | The `tasks` table, owned by `users` with cascade delete. It only adds a table, so existing data is kept. |
 
-To undo `AddUsers`, which **drops the `users` table and every account**:
+To undo `AddTasks`, which **drops the `tasks` table and every task**:
 
 ```sh
-dotnet ef database update InitialCreate --project src/BallastLine.Infrastructure --startup-project src/BallastLine.Api
+dotnet ef database update AddUsers --project src/BallastLane.Infrastructure --startup-project src/BallastLane.Api
+```
+
+To undo `AddTasks` and `AddUsers`, which **also drops the `users` table and every account**:
+
+```sh
+dotnet ef database update InitialCreate --project src/BallastLane.Infrastructure --startup-project src/BallastLane.Api
 ```
 
 ## Running the API
@@ -235,7 +265,7 @@ dotnet ef database update InitialCreate --project src/BallastLine.Infrastructure
 Start the database and apply the migrations first, then:
 
 ```sh
-dotnet run --project src/BallastLine.Api
+dotnet run --project src/BallastLane.Api
 ```
 
 The default `https` launch profile listens on <https://localhost:7080> in the Development environment, and on
@@ -254,7 +284,7 @@ If the database cannot be reached, `/health` returns **503** with `Unhealthy` st
 cause is in the API log. Every other 4xx and 5xx response is an RFC 9457 ProblemDetails document
 (`application/problem+json`) with a `traceId` that also identifies the request in the logs.
 
-For tools that cannot use HTTPS, `dotnet run --project src/BallastLine.Api --launch-profile http` serves only
+For tools that cannot use HTTPS, `dotnet run --project src/BallastLane.Api --launch-profile http` serves only
 <http://localhost:5080>. The frontend dev server expects the `https` profile.
 
 ## Authentication API
@@ -289,6 +319,86 @@ anonymous. The anonymous endpoints are `GET /health`, `register` and `login`. Re
   `RateLimiting:Auth:PermitLimit` and `RateLimiting:Auth:WindowSeconds`. Counts are kept in memory, so each API
   instance counts on its own.
 
+## Tasks API
+
+Every task endpoint needs an access token (see [Authentication API](#authentication-api)). A task belongs to the
+user whose token created it; the owner cannot be set or changed by a request. **Another user's task answers 404**,
+exactly like a task that does not exist, so task ids are not revealed.
+
+| Endpoint | Request | Success | Errors |
+|----------|---------|---------|--------|
+| `POST /api/tasks` | `title`, `description?`, `status?`, `dueDate` | **201**, the task, and its URL in `Location` | 400, 401, 413 |
+| `GET /api/tasks` | Query: `page?`, `pageSize?`, `status?` | **200** `{ items, page, pageSize, totalCount }` | 400, 401 |
+| `GET /api/tasks/{id}` | | **200**, the task | 401, 404 |
+| `PUT /api/tasks/{id}` | `title`, `description?`, `status`, `dueDate` | **200**, the task | 400, 401, 404, 413 |
+| `DELETE /api/tasks/{id}` | | **204**, empty body | 401, 404 |
+
+| Status | Meaning |
+|--------|---------|
+| 400 | The body is not valid JSON, has an unknown status or an invalid date, or a field or query value is invalid; for the latter, `errors` lists the messages by field. |
+| 401 | The token is missing, invalid or expired, or, when creating, its account no longer exists. |
+| 404 | The caller has no task with this id. |
+| 413 | The request body is over 16 KB. |
+
+A task:
+
+```json
+{
+  "id": "019a0c5e-8f6a-7c3e-9b1d-2f4a6c8e0b12",
+  "title": "Buy milk",
+  "description": null,
+  "status": "Todo",
+  "dueDate": "2027-01-15",
+  "createdAt": "2026-11-28T09:00:00+00:00",
+  "updatedAt": "2026-11-28T09:00:00+00:00"
+}
+```
+
+- **Fields:** `title` is required, 1 to 200 characters after trimming. `description` is optional, at most 2000
+  characters; a blank one is stored as `null`. `status` is `Todo`, `InProgress` or `Done`; it defaults to `Todo` when
+  creating and is required when updating. `dueDate` is a required date, `YYYY-MM-DD`. `PUT` replaces all four, so an
+  omitted `description` clears it.
+- **Due date rule:** a due date may not be in the past. "Today" is the current **UTC** date, with **one day of
+  leeway**, so that users west of UTC can choose their local today. When updating, the rule applies **only if the due
+  date changes**, so an overdue task can still be edited or marked done.
+- **List:** `page` starts at 1 (default 1) and `pageSize` is 1 to 100 (default 20). `status` optionally filters by one
+  status, written exactly as above, and `totalCount` then counts only the matches. Tasks are ordered by due date, then
+  creation time. The database applies the pagination.
+- **Concurrent updates** to one task are not detected: the last write wins.
+
+### Example
+
+With the API running. The commands register an example account and log in with it. You can run them again:
+registering an existing email changes nothing. Replace the due date with today or a later date.
+
+bash or zsh (needs [jq](https://jqlang.org/)):
+
+```sh
+curl -i https://localhost:7080/api/auth/register -H "Content-Type: application/json"   -d '{"email":"ana@example.com","displayName":"Ana","password":"example-password"}'
+
+TOKEN=$(curl -s https://localhost:7080/api/auth/login -H "Content-Type: application/json"   -d '{"email":"ana@example.com","password":"example-password"}' | jq -r .accessToken)
+
+curl -i https://localhost:7080/api/tasks -H "Authorization: Bearer $TOKEN"   -H "Content-Type: application/json" -d '{"title":"Buy milk","dueDate":"2027-01-15"}'
+
+curl "https://localhost:7080/api/tasks?page=1&pageSize=20&status=Todo" -H "Authorization: Bearer $TOKEN"
+```
+
+PowerShell:
+
+```powershell
+Invoke-RestMethod https://localhost:7080/api/auth/register -Method Post -ContentType application/json `
+  -Body '{"email":"ana@example.com","displayName":"Ana","password":"example-password"}'
+
+$login = Invoke-RestMethod https://localhost:7080/api/auth/login -Method Post -ContentType application/json `
+  -Body '{"email":"ana@example.com","password":"example-password"}'
+$headers = @{ Authorization = "Bearer $($login.accessToken)" }
+
+Invoke-RestMethod https://localhost:7080/api/tasks -Method Post -Headers $headers -ContentType application/json `
+  -Body '{"title":"Buy milk","dueDate":"2027-01-15"}'
+
+Invoke-RestMethod "https://localhost:7080/api/tasks?page=1&pageSize=20&status=Todo" -Headers $headers
+```
+
 ## Configuration and secrets
 
 | Setting (environment variable) | Required | Value |
@@ -298,7 +408,7 @@ anonymous. The anonymous endpoints are `GET /health`, `register` and `login`. Re
 | `PasswordHashing__Pepper`      | Yes | At least 32 random bytes, base64 encoded. Mixed into every password hash. |
 | `Jwt__Issuer`, `Jwt__Audience` | Set in `appsettings.json` | Names written into tokens and checked when they are read. |
 
-**The signing key, pepper, demo password and database credentials committed in `appsettings.Development.json` and
+**The signing key, pepper and database credentials committed in `appsettings.Development.json` and
 `docker-compose.yml` are for local development only.** They are public. They let a fresh clone run without any
 setup, and outside the Development environment the API refuses to start with the committed signing key or pepper.
 It also refuses to start if either one is missing or too short.
@@ -318,16 +428,15 @@ To use your own secrets locally without editing committed files, store them with
 `appsettings.Development.json`. From `backend/`, replace each `<value>` with a generated one:
 
 ```sh
-dotnet user-secrets set "Jwt:SigningKey" "<value>" --project src/BallastLine.Api
-dotnet user-secrets set "PasswordHashing:Pepper" "<value>" --project src/BallastLine.Api
-dotnet user-secrets list --project src/BallastLine.Api
+dotnet user-secrets set "Jwt:SigningKey" "<value>" --project src/BallastLane.Api
+dotnet user-secrets set "PasswordHashing:Pepper" "<value>" --project src/BallastLane.Api
+dotnet user-secrets list --project src/BallastLane.Api
 ```
 
-A new pepper does not match the demo account if it was already seeded; recreate the database as described in
-[Troubleshooting](#troubleshooting). To return to the committed values:
+Accounts created with the previous pepper cannot log in with the new one. To return to the committed values:
 
 ```sh
-dotnet user-secrets clear --project src/BallastLine.Api
+dotnet user-secrets clear --project src/BallastLane.Api
 ```
 
 ## HTTPS
@@ -378,9 +487,9 @@ Tests run on Microsoft.Testing.Platform (configured in `global.json`). Integrati
 PostgreSQL container with Testcontainers, so Docker must be running; the compose database is not needed.
 
 ```sh
-dotnet test --solution BallastLine.slnx                       # all tests
-dotnet test --project tests/BallastLine.UnitTests     # unit tests only
-dotnet test --project tests/BallastLine.IntegrationTests
+dotnet test --solution BallastLane.slnx                       # all tests
+dotnet test --project tests/BallastLane.UnitTests     # unit tests only
+dotnet test --project tests/BallastLane.IntegrationTests
 ```
 
 To run all tests and merge unit and integration coverage into **one** report:
@@ -423,9 +532,9 @@ The UI is built with [Angular Material](https://material.angular.dev/) (Material
 
 - Every page except login and sign-up needs a session. Opening one without it shows the login page, which returns
   you to the page you asked for.
-- **Log in** with the [demo account](#demo-account), or **sign up** first. After signing up you return to the login
-  page with your email filled in. The message is deliberately neutral ("if the account could be created"), because
-  the API does not say whether the email already had an account.
+- **Log in** with your account, or **sign up** first. After signing up you return to the login page with your email
+  filled in. The message is deliberately neutral ("if the account could be created"), because the API does not say
+  whether the email already had an account.
 - The toolbar shows your name and **Log out**. On screens up to 600px wide, they are in the account menu.
 
 ### Session behavior
@@ -438,6 +547,34 @@ The UI is built with [Angular Material](https://material.angular.dev/) (Material
   it expires.
 - The token is added to calls to the application's own paths, except login and sign-up, and is never sent to other
   origins.
+
+### Tasks
+
+Signed-in users open **Tasks** in the toolbar (in the account menu on screens up to 600px wide).
+
+| URL | Page |
+|-----|------|
+| `/tasks` | The task list: a table, or cards on screens up to 600px wide. |
+| `/tasks/new` | Create a task. |
+| `/tasks/{id}` | Edit or delete a task. |
+
+The list keeps its state in these query parameters, so reloading or sharing the URL shows the same page. A missing or
+invalid value falls back to the default.
+
+| Parameter | Values | Default |
+|-----------|--------|---------|
+| `page` | 1 or more | 1 |
+| `pageSize` | 10, 20 or 50 | 20 |
+| `status` | `Todo`, `InProgress` or `Done` | All statuses |
+
+- The task pages use the Angular Material table, card, paginator, button toggle, chips, form field, input, select,
+  datepicker, dialog, snack bar and progress bar modules.
+- The datepicker uses Angular Material's **native date adapter**, so dates are shown in the `en-US` format
+  (month/day/year).
+- A due date is a calendar day, not a point in time. It is converted to and from `YYYY-MM-DD` with the **local** year,
+  month and day (`features/tasks/task-date.ts`), never through UTC, which would shift the day in many time zones. A
+  task is shown as overdue when it is not done and its due date is before your local today. The datepicker does not
+  offer past days, except the stored date of a task that is already overdue.
 
 ## Dependency notes
 

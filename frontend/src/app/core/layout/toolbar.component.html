@@ -1,5 +1,5 @@
 <mat-toolbar class="toolbar">
-  <h1 class="toolbar__title"><a routerLink="/">BallastLine Task Manager</a></h1>
+  <h1 class="toolbar__title"><a routerLink="/">BallastLane Task Manager</a></h1>
 
   @if (isCompact()) {
     <button matIconButton type="button" aria-label="Account menu" [matMenuTriggerFor]="accountMenu">
@@ -15,6 +15,7 @@
     <mat-menu #accountMenu="matMenu">
       @if (auth.user(); as user) {
         <p class="toolbar__menu-user">{{ user.displayName }}</p>
+        <a mat-menu-item routerLink="/tasks" data-action="tasks">Tasks</a>
         <button mat-menu-item type="button" data-action="logout" (click)="auth.end('logout')">Log out</button>
       } @else {
         <a mat-menu-item routerLink="/login" data-action="login">Log in</a>
@@ -22,6 +23,7 @@
       }
     </mat-menu>
   } @else if (auth.user(); as user) {
+    <a matButton routerLink="/tasks" data-action="tasks">Tasks</a>
     <span class="toolbar__user">{{ user.displayName }}</span>
     <button matButton type="button" data-action="logout" (click)="auth.end('logout')">Log out</button>
   } @else {

@@ -1,0 +1,93 @@
+// Mobile first: the cards and controls fill the width.
+:host {
+  display: block;
+  padding-block: 1rem;
+}
+
+.tasks__header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  margin-block-end: 1rem;
+
+  h2 {
+    margin: 0;
+    font: var(--mat-sys-headline-small);
+  }
+}
+
+// The four options share the width, so that none is pushed off a narrow screen.
+.tasks__filter {
+  display: flex;
+  width: 100%;
+  margin-block-end: 1rem;
+
+  mat-button-toggle {
+    flex: 1 1 auto;
+  }
+}
+
+.tasks__empty {
+  padding: 2rem 1rem;
+  text-align: center;
+}
+
+table {
+  width: 100%;
+}
+
+// Long titles without spaces wrap instead of widening the page.
+.tasks__title {
+  overflow-wrap: anywhere;
+  color: var(--mat-sys-primary);
+  font: var(--mat-sys-title-medium);
+  text-decoration: none;
+}
+
+.tasks__due--overdue {
+  color: var(--mat-sys-error);
+}
+
+.tasks__overdue {
+  display: inline-block;
+  margin-inline-start: 0.5rem;
+  padding: 0 0.5rem;
+  border-radius: var(--mat-sys-corner-small);
+  background: var(--mat-sys-error-container);
+  color: var(--mat-sys-on-error-container);
+  font: var(--mat-sys-label-medium);
+}
+
+.tasks__cards {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+
+  mat-card {
+    gap: 0.5rem;
+    padding: 1rem 1rem 0.5rem;
+  }
+}
+
+.tasks__details {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem 1rem;
+}
+
+.tasks__actions {
+  text-align: end;
+  white-space: nowrap;
+}
+
+@media (min-width: 601px) {
+  .tasks__filter {
+    display: inline-flex;
+    width: auto;
+  }
+}

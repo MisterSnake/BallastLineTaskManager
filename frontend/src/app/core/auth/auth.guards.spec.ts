@@ -8,6 +8,7 @@ import { LoginComponent } from '../../features/auth/login.component';
 import { RegisterComponent } from '../../features/auth/register.component';
 import { HomeComponent } from '../../features/home/home.component';
 import { AuthStore } from './auth-store';
+import { authGuard } from './auth.guards';
 
 describe('route guards', () => {
   let harness: RouterTestingHarness;
@@ -30,10 +31,22 @@ describe('route guards', () => {
     });
   }
 
+  // `tasks/new` comes first, or "new" would be taken for a task id.
+  it('keeps the lazily loaded task pages inside the guarded route', async () => {
+    const guarded = routes.find((route) => route.canMatch?.includes(authGuard))!;
+    const tasks = guarded.children!.filter((route) => route.path?.startsWith('tasks'));
+
+    expect(tasks.map((route) => route.path)).toEqual(['tasks', 'tasks/new', 'tasks/:id']);
+    for (const route of tasks) {
+      await expect(route.loadComponent!() as Promise<unknown>).resolves.toBeTypeOf('function');
+    }
+  });
+
   describe('without a session', () => {
     it.each([
       ['/', '/login?returnUrl=%2F'],
       ['/some/deep/page?tab=2', '/login?returnUrl=%2Fsome%2Fdeep%2Fpage%3Ftab%3D2'],
+      ['/tasks/abc', '/login?returnUrl=%2Ftasks%2Fabc'],
     ])('redirects %s to login, remembering the requested URL', async (requested, expected) => {
       await harness.navigateByUrl(requested, LoginComponent);
 

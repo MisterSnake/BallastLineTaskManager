@@ -1,0 +1,125 @@
+<div class="tasks__header">
+  <h2>Tasks</h2>
+  <a matButton="filled" routerLink="/tasks/new">New task</a>
+</div>
+
+<mat-button-toggle-group
+  class="tasks__filter"
+  aria-label="Filter by status"
+  hideSingleSelectionIndicator
+  [value]="params().status ?? all"
+  (change)="filterBy($event.value)"
+>
+  <mat-button-toggle [value]="all">All</mat-button-toggle>
+  @for (status of statuses; track status) {
+    <mat-button-toggle [value]="status">{{ labels[status] }}</mat-button-toggle>
+  }
+</mat-button-toggle-group>
+
+<ng-template #statusChip let-task>
+  <mat-chip-set>
+    <mat-chip [class]="'tasks__status tasks__status--' + task.status.toLowerCase()">{{ labels[asRow(task).status] }}</mat-chip>
+  </mat-chip-set>
+</ng-template>
+
+<ng-template #dueDate let-task>
+  <span [class.tasks__due--overdue]="task.overdue">
+    {{ task.due | date: 'mediumDate' }}
+    @if (task.overdue) {
+      <span class="tasks__overdue" data-testid="overdue">Overdue</span>
+    }
+  </span>
+</ng-template>
+
+<ng-template #actions let-task>
+  <a matButton [routerLink]="['/tasks', task.id]" data-action="edit" [attr.aria-label]="'Edit ' + task.title">Edit</a>
+  <button
+    matButton
+    type="button"
+    data-action="delete"
+    [attr.aria-label]="'Delete ' + task.title"
+    (click)="remove(task)"
+  >
+    Delete
+  </button>
+</ng-template>
+
+@if (tasks.isLoading()) {
+  <mat-progress-bar mode="indeterminate" aria-label="Loading tasks" data-testid="loading" />
+}
+
+@if (loaded()) {
+  @if (rows().length === 0) {
+    <div class="tasks__empty" data-testid="empty">
+      @if (totalCount() > 0) {
+        <p>No tasks on this page.</p>
+      } @else if (params().status) {
+        <p>No tasks with this status.</p>
+      } @else {
+        <p>You have no tasks yet.</p>
+      }
+      <a matButton="outlined" routerLink="/tasks/new" data-action="new-task">New task</a>
+    </div>
+  } @else if (isCompact()) {
+    <ul class="tasks__cards">
+      @for (task of rows(); track task.id) {
+        <li>
+          <mat-card appearance="outlined" data-testid="task">
+            <a class="tasks__title" [routerLink]="['/tasks', task.id]">{{ task.title }}</a>
+            <div class="tasks__details">
+              <ng-container *ngTemplateOutlet="statusChip; context: { $implicit: task }" />
+              <ng-container *ngTemplateOutlet="dueDate; context: { $implicit: task }" />
+            </div>
+            <div class="tasks__actions">
+              <ng-container *ngTemplateOutlet="actions; context: { $implicit: task }" />
+            </div>
+          </mat-card>
+        </li>
+      }
+    </ul>
+  } @else {
+    <table mat-table [dataSource]="rows()">
+      <ng-container matColumnDef="title">
+        <th mat-header-cell *matHeaderCellDef>Title</th>
+        <td mat-cell *matCellDef="let task">
+          <a class="tasks__title" [routerLink]="['/tasks', task.id]">{{ task.title }}</a>
+        </td>
+      </ng-container>
+
+      <ng-container matColumnDef="status">
+        <th mat-header-cell *matHeaderCellDef>Status</th>
+        <td mat-cell *matCellDef="let task">
+          <ng-container *ngTemplateOutlet="statusChip; context: { $implicit: task }" />
+        </td>
+      </ng-container>
+
+      <ng-container matColumnDef="dueDate">
+        <th mat-header-cell *matHeaderCellDef>Due date</th>
+        <td mat-cell *matCellDef="let task">
+          <ng-container *ngTemplateOutlet="dueDate; context: { $implicit: task }" />
+        </td>
+      </ng-container>
+
+      <ng-container matColumnDef="actions">
+        <th mat-header-cell *matHeaderCellDef><span class="cdk-visually-hidden">Actions</span></th>
+        <td mat-cell *matCellDef="let task" class="tasks__actions">
+          <ng-container *ngTemplateOutlet="actions; context: { $implicit: task }" />
+        </td>
+      </ng-container>
+
+      <tr mat-header-row *matHeaderRowDef="columns"></tr>
+      <tr mat-row *matRowDef="let task; columns: columns" data-testid="task"></tr>
+    </table>
+  }
+
+  @if (totalCount() > 0) {
+    <mat-paginator
+      aria-label="Task pages"
+      [length]="totalCount()"
+      [pageIndex]="params().page - 1"
+      [pageSize]="params().pageSize"
+      [pageSizeOptions]="pageSizes"
+      (page)="changePage($event)"
+    />
+  }
+}
