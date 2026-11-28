@@ -1,0 +1,76 @@
+schema: spec-driven
+
+# Project context: constraints that guide every OpenSpec artifact and workflow.
+context: |
+  Language
+  - Write every OpenSpec artifact (proposals, specs, designs, tasks) in English.
+  - Write all code, identifiers, comments, unit tests, integration tests, commit messages
+    and documentation in English.
+
+  Repository
+  - This is a monorepo with two applications:
+    - Backend: .NET (latest stable version).
+    - Frontend: Angular (latest stable version).
+  - The root README must contain setup instructions (prerequisites, how to run backend,
+    frontend, database, migrations and tests) plus any other relevant documentation.
+    Keep it up to date whenever a change affects setup or usage.
+
+  Development process
+  - All code is written using TDD: write a failing test first, make it pass, then refactor.
+  - Coverage reports must combine unit tests and integration tests into a single report.
+
+  Backend architecture (.NET)
+  - Clean Architecture (Domain, Application, Infrastructure, API layers).
+  - CQRS with MediatR, plus the repository pattern.
+  - Entity Framework Core for write (create/update/delete) operations.
+  - Dapper for read (query) operations.
+  - FluentValidation for data validation.
+  - Use IEntityTypeConfiguration classes in Infrastructure so Domain entities have no
+    references to Entity Framework.
+  - Database schema is created and evolved only through EF Core migrations.
+  - Every list is paginated at the database level (never paginate in memory).
+  - Errors are handled by a global exception handler and returned using the
+    ProblemDetails pattern (RFC 9457).
+
+  Backend testing
+  - Unit tests: xUnit, Shouldly (assertions), NSubstitute (mocks), Bogus (test data).
+  - Integration tests: Testcontainers for the database, WebApplicationFactory to test the API.
+
+  Frontend architecture (Angular)
+  - Standalone components only (no NgModules).
+  - Zoneless change detection (no zone.js); use signals for state and reactivity.
+  - All backend error responses follow the ProblemDetails pattern; the frontend must parse
+    and display them consistently.
+  - Every backend call includes an authentication token (via an HTTP interceptor), except
+    authentication endpoints (e.g. login, register, token refresh).
+  - Use a modern UI component library. The library is still to be defined: any change that
+    introduces UI must propose and justify a choice in its design before implementing it.
+  - The UI must be responsive and work on both desktop and mobile.
+
+rules:
+  proposal:
+    - State which applications are affected (backend, frontend, or both).
+    - Always state what is out of scope.
+  specs:
+    - Write requirements and scenarios in English.
+    - Include scenarios for validation failures and error responses (ProblemDetails) where applicable.
+    - For any endpoint or view that returns a list, specify pagination behavior.
+  design:
+    - Map backend work to Clean Architecture layers and identify commands vs. queries.
+    - Specify EF Core for writes and Dapper for reads for each data access path.
+    - Describe any new database changes and the migration that introduces them.
+    - For frontend work, describe components (standalone), signal-based state, and responsive behavior.
+  tasks:
+    - Order tasks following TDD - a test task precedes each implementation task.
+    - Include both unit test and integration test tasks for backend features.
+    - Include a task to update the README when setup or usage changes.
+    - Include a task to verify the combined (unit + integration) coverage report.
+
+operations:
+  apply:
+    guidance:
+      - Follow TDD strictly - write the failing test, run it to see it fail, implement, run it to see it pass, then refactor.
+      - Never add Entity Framework attributes or references to Domain entities.
+      - Never paginate lists in memory - push pagination into the database query.
+      - Create an EF Core migration for every database schema change.
+      - Report test results and combined coverage concisely at the end.
